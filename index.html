@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vägen till högskolan – meritvärde, chanser och behörighetsplan</title>
+<style>
+  :root {
+    --bg: #f7f4ff; --card: #ffffff; --ink: #1f1640; --muted: #6b6585; --line: #e7e1f7;
+    --accent: #6c4cf5; --accent-soft: #efeaff; --pink: #ff4f8b; --orange: #ff9f1c; --teal: #12b8a0; --sky: #3a9bff; --lime: #8bd346;
+    --in: #11875f; --in-soft: #dff7ec; --near: #b06a00; --near-soft: #fff1d6;
+    --out: #d8344e; --out-soft: #ffe4ea; --inelig: #6c4cf5; --inelig-soft: #efeaff;
+    --radius: 18px; --shadow: 0 6px 24px rgba(76, 46, 170, .09);
+    --ring-a: #ff5c95; --ring-b: #ffd23f; --ring-c: #3ee0b5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#120e22; --card:#1c1733; --ink:#f1edff; --muted:#aaa3c9; --line:#2f2852;
+      --accent:#9d85ff; --accent-soft:#2a2150; --in:#5fe0a8; --in-soft:#143a2c; --near:#ffc35c; --near-soft:#3d2e12;
+      --out:#ff8099; --out-soft:#45202b; --inelig:#b7a5ff; --inelig-soft:#2a2150; --shadow: 0 6px 24px rgba(0,0,0,.35); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Nunito", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink);
+    background-image: radial-gradient(circle at 8% 0%, rgba(255,79,139,.10), transparent 35%), radial-gradient(circle at 95% 10%, rgba(58,155,255,.12), transparent 35%), radial-gradient(circle at 50% 100%, rgba(18,184,160,.08), transparent 40%);
+    background-attachment: fixed; }
+  header { padding: 26px 20px 6px; max-width: 1150px; margin: 0 auto; position: relative; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -.02em; font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--pink) 55%, var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .logo { -webkit-text-fill-color: initial; color: initial; display: inline-block; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
+  h2 { font-size: 1.2rem; margin: 0 0 10px; font-weight: 800; }
+  h3 { font-size: 1rem; margin: 14px 0 6px; font-weight: 800; }
+  .sub { color: var(--muted); margin: 0; }
+  main { max-width: 1150px; margin: 0 auto; padding: 0 20px 60px; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 12px 0; font-size: .88rem; color: var(--muted); }
+  .banner b { color: var(--ink); }
+  nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); padding: 10px 0; z-index: 5; }
+  nav.tabs button { border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; transition: transform .15s, box-shadow .15s; }
+  nav.tabs button:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  nav.tabs button[aria-selected="true"] { color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(108,76,245,.3); background: linear-gradient(135deg, var(--accent), var(--pink)); }
+  nav.tabs button.t-betyg[aria-selected="true"] { background: linear-gradient(135deg, var(--sky), var(--accent)); }
+  nav.tabs button.t-plan[aria-selected="true"] { background: linear-gradient(135deg, var(--teal), var(--sky)); }
+  nav.tabs button.t-chanser[aria-selected="true"] { background: linear-gradient(135deg, var(--orange), var(--pink)); }
+  nav.tabs button.t-stat[aria-selected="true"], nav.tabs button.t-regler[aria-selected="true"] { background: linear-gradient(135deg, #7a7396, #4d4670); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  label.f { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; color: var(--muted); }
+  input, select, textarea { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; }
+  input[type=number] { width: 90px; }
+  textarea { width: 100%; min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  button.b { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  button.b:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font: inherit; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td select, td input { width: 100%; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; background: var(--card); }
+  .kpi .v { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: .85rem; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+  .chip { border-radius: 999px; padding: 4px 12px; font-size: .88rem; border: 1px solid transparent; cursor: pointer; background: var(--card); border-color: var(--line); color: var(--ink); font: inherit; }
+  .chip[aria-pressed="true"] { outline: 2px solid var(--accent); }
+  .st-in { background: var(--in-soft); color: var(--in); }
+  .st-near { background: var(--near-soft); color: var(--near); }
+  .st-out { background: var(--out-soft); color: var(--out); }
+  .st-inelig { background: var(--inelig-soft); color: var(--inelig); }
+  .st-nodata { background: var(--line); color: var(--muted); }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  .prog { border: 1px solid var(--line); border-left-width: 5px; border-radius: var(--radius); background: var(--card); margin-bottom: 10px; }
+  .prog.in { border-left-color: var(--in); } .prog.near { border-left-color: var(--near); }
+  .prog.out { border-left-color: var(--out); } .prog.inelig { border-left-color: var(--inelig); } .prog.nodata { border-left-color: var(--line); }
+  .prog summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; }
+  .prog summary::-webkit-details-marker { display: none; }
+  .prog .t { font-weight: 650; }
+  .prog .meta { color: var(--muted); font-size: .85rem; }
+  .prog .nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .prog .body { padding: 0 14px 14px; border-top: 1px dashed var(--line); }
+  .plan { background: var(--inelig-soft); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .plan ol { margin: 6px 0 0 18px; padding: 0; } .plan li { margin: 4px 0; }
+  .tip { background: var(--near-soft); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .ok { background: var(--in-soft); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .warn { color: var(--out); }
+  .calc { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; background: var(--bg); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .hide-sm { display: none; } }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+  .tokens code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .sumbar { position: sticky; top: 52px; z-index: 4; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .88rem; margin-bottom: 10px; }
+  .grp { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  .grp > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
+  .grp > summary .cnt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  .grp .inner { padding: 4px 12px 10px; }
+  .crow { display: grid; grid-template-columns: minmax(180px, 1.4fr) 70px 78px 2fr; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+  .crow:hover { background: var(--bg); }
+  .crow.on { background: var(--accent-soft); }
+  .crow label.nm { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .crow .pts { font-size: .85rem; color: var(--muted); text-align: right; }
+  .crow .pts input { width: 64px; }
+  .crow .flags { display: flex; gap: 12px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); align-items: center; }
+  .crow .flags select { padding: 2px 4px; }
+  .crow input.cn { width: 100%; }
+  .lang { border: 1px dashed var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+  .flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+  @media (max-width: 760px) { .crow { grid-template-columns: 1fr 70px 70px; } .crow .flags { grid-column: 1 / -1; } }
+  footer { max-width: 1150px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .82rem; }
+
+  /* ---------- Lekfull stil ---------- */
+  button.b { border-radius: 12px; font-weight: 700; transition: transform .12s, box-shadow .12s; }
+  button.b:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--pink)); border-color: transparent; }
+  input, select, textarea { border-radius: 10px; border-width: 2px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .kpi { border-radius: 16px; border: 0; background: linear-gradient(135deg, var(--accent-soft), var(--card)); }
+  .kpi:nth-child(2) { background: linear-gradient(135deg, #ffe7f0, var(--card)); }
+  .kpi:nth-child(3) { background: linear-gradient(135deg, #e0f7f2, var(--card)); }
+  .kpi:nth-child(4) { background: linear-gradient(135deg, #fff1d9, var(--card)); }
+  @media (prefers-color-scheme: dark) { .kpi:nth-child(n) { background: linear-gradient(135deg, var(--accent-soft), var(--card)); } }
+  .kpi .v { background: linear-gradient(90deg, var(--accent), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; }
+  .grp { border-radius: 14px; border-width: 2px; }
+  .grp > summary { border-radius: 12px; }
+  .grp[open] > summary { color: var(--accent); }
+  .crow.on { background: var(--accent-soft); }
+  .prog { border-radius: 16px; box-shadow: var(--shadow); border-left-width: 7px; }
+  .badge { font-weight: 800; }
+  .sumbar { border-radius: 12px; background: linear-gradient(90deg, var(--accent-soft), #ffe7f0); border: 0; }
+  @media (prefers-color-scheme: dark) { .sumbar { background: var(--accent-soft); } }
+
+  .blobs span { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .5; z-index: -1; }
+  .blobs span:nth-child(1) { width: 90px; height: 90px; right: 8%; top: 10px; background: #ffd1e1; animation: float 7s ease-in-out infinite; }
+  .blobs span:nth-child(2) { width: 50px; height: 50px; right: 22%; top: 40px; background: #cfe6ff; animation: float 9s ease-in-out infinite reverse; }
+  .blobs span:nth-child(3) { width: 30px; height: 30px; right: 4%; top: 80px; background: #c9f3e8; animation: float 6s ease-in-out infinite; }
+  @media (prefers-color-scheme: dark) { .blobs span { opacity: .15; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* Mål-fliken */
+  .hero { text-align: center; padding: 28px 18px; background: linear-gradient(135deg, var(--card), var(--accent-soft)); }
+  .hero-emoji { font-size: 3rem; animation: bob 3s ease-in-out infinite; }
+  h2.big { font-size: 1.7rem; font-weight: 900; margin: 6px 0; }
+  .hero .sub { max-width: 560px; margin: 0 auto 14px; }
+  .name-f { max-width: 260px; margin: 0 auto; text-align: left; }
+  .step-card { position: relative; padding-left: 70px; }
+  .step-no { position: absolute; left: 18px; top: 18px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.1rem; }
+  .s1 .step-no { background: linear-gradient(135deg, var(--pink), var(--orange)); }
+  .s2 .step-no { background: linear-gradient(135deg, var(--sky), var(--accent)); }
+  .s3 .step-no { background: linear-gradient(135deg, var(--teal), var(--lime)); }
+  @media (max-width: 600px) { .step-card { padding-left: 18px; padding-top: 64px; } }
+  .big-input { width: 100%; font-size: 1.05rem; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; }
+  .cat-h { font-weight: 800; margin: 14px 0 6px; font-size: .95rem; }
+  .goal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gchip { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: inherit; font-weight: 700; transition: transform .12s, background .12s; }
+  .gchip:hover { transform: scale(1.05); border-color: var(--accent); }
+  .gchip .n { color: var(--muted); font-weight: 600; font-size: .8rem; }
+  .gchip[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--pink)); color: #fff; border-color: transparent; }
+  .gchip[aria-pressed="true"] .n { color: #ffe; }
+  .school-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .school { text-align: left; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 16px; padding: 12px 14px; cursor: pointer; font: inherit; transition: transform .12s, border-color .12s; }
+  .school:hover { transform: translateY(-2px); border-color: var(--sky); }
+  .school[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .school .sn { font-weight: 800; } .school .so { color: var(--muted); font-size: .85rem; }
+  .school .pv { font-size: .8rem; margin-top: 4px; color: var(--ink); opacity: .8; }
+  .tag.deg { background: linear-gradient(135deg, #ffe7f0, #fff1d9); color: #b8336a; }
+  @media (prefers-color-scheme: dark) { .tag.deg { background: #45202b; color: #ff9ab8; } }
+  .school .sc { margin-top: 6px; font-size: .85rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  /* Plan-fliken (träningsapp) */
+  .coach { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; background: linear-gradient(135deg, #2a1d6e, #6c4cf5 60%, #ff4f8b); color: #fff; border: 0; }
+  .coach .sub, .coach .muted { color: rgba(255,255,255,.85); }
+  .coach h2 { font-size: 1.5rem; font-weight: 900; margin: 0 0 4px; }
+  .coach .goal-line { font-size: .95rem; opacity: .9; }
+  .coach .msg { background: rgba(255,255,255,.14); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-weight: 600; }
+  .coach button.b { background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.3); }
+  @media (max-width: 680px) { .coach { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .rings { position: relative; width: 170px; height: 170px; }
+  .rings svg { transform: rotate(-90deg); }
+  .rings .ring-bg { fill: none; stroke: rgba(255,255,255,.15); }
+  .rings .ring { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .rings .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 1.5rem; line-height: 1.1; }
+  .rings .center small { display: block; font-size: .65rem; font-weight: 700; opacity: .85; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: .85rem; font-weight: 700; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .stat .v { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: .82rem; font-weight: 700; }
+  .stat.c1 .v { color: var(--accent); } .stat.c2 .v { color: var(--pink); } .stat.c3 .v { color: var(--teal); } .stat.c4 .v { color: var(--orange); }
+  .meter { position: relative; height: 16px; border-radius: 999px; background: var(--accent-soft); overflow: visible; margin: 26px 0 30px; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--sky), var(--accent), var(--pink)); transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+  .meter .mark { position: absolute; top: -8px; bottom: -8px; width: 3px; background: var(--ink); border-radius: 2px; }
+  .meter .mark span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 800; white-space: nowrap; }
+  .meter .me { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; transition: left 1.2s cubic-bezier(.2,.8,.2,1); }
+  .meter .scale { position: absolute; top: 22px; font-size: .72rem; color: var(--muted); }
+  .sec-h { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; }
+  .sec-h .ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; color: #fff; }
+  .sec-h h2 { margin: 0; }
+  .sec-h .note { color: var(--muted); font-size: .85rem; }
+  .workout { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; transition: transform .12s, border-color .12s, opacity .2s; }
+  .workout:hover { transform: translateX(3px); border-color: var(--accent); }
+  .workout.done { opacity: .6; border-style: dashed; }
+  .workout.done .wt { text-decoration: line-through; }
+  .workout .em { font-size: 1.6rem; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); }
+  .workout .wt { font-weight: 800; }
+  .workout .wd { color: var(--muted); font-size: .86rem; }
+  .workout .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .tag { font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--accent-soft); color: var(--accent); }
+  .tag.gain { background: var(--in-soft); color: var(--in); } .tag.time { background: #e3f1ff; color: #1f6fc4; } .tag.hot { background: #ffe4ea; color: var(--out); }
+  @media (prefers-color-scheme: dark) { .tag.time { background: #16304d; color: #8cc4ff; } }
+  .check { appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; display: grid; place-items: center; transition: background .15s, border-color .15s; padding: 0; }
+  .check:checked { background: linear-gradient(135deg, var(--teal), var(--lime)); border-color: transparent; }
+  .check:checked::after { content: '✓'; color: #fff; font-weight: 900; }
+  .check:focus { box-shadow: 0 0 0 4px var(--accent-soft); }
+  .route { border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; border: 2px dashed var(--line); }
+  .route h3 { margin-top: 0; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .bdg { text-align: center; border-radius: 16px; padding: 12px 8px; background: var(--card); border: 2px solid var(--line); font-size: .8rem; font-weight: 800; }
+  .bdg .bi { font-size: 2rem; display: block; }
+  .bdg.locked { filter: grayscale(1); opacity: .45; }
+  .bdg.got { border-color: var(--orange); background: linear-gradient(135deg, #fff6e0, var(--card)); }
+  @media (prefers-color-scheme: dark) { .bdg.got { background: linear-gradient(135deg, #3d2e12, var(--card)); } }
+  .alt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .alt { border-radius: 16px; padding: 12px 14px; border: 2px solid var(--line); background: var(--card); }
+  .alt .an { font-weight: 800; } .alt .ao { color: var(--muted); font-size: .85rem; }
+  .alt button { margin-top: 8px; }
+  .empty { text-align: center; padding: 34px 18px; }
+  .empty .bigemoji { font-size: 3.2rem; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 100; pointer-events: none; border-radius: 3px; animation: fall 3s linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .2; } }
+  .pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1><span class="logo" aria-hidden="true">🎓</span> Vägen till högskolan</h1>
+  <p class="sub">Välj din drömutbildning, fyll i dina betyg och få en egen plan – steg för steg.</p>
+  <div class="banner" id="dataBanner"></div>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="mal" aria-selected="true" class="t-mal">🎯 1. Mitt mål</button>
+    <button role="tab" data-tab="betyg" aria-selected="false" class="t-betyg">📚 2. Mina betyg</button>
+    <button role="tab" data-tab="plan" aria-selected="false" class="t-plan">🗺️ 3. Min plan</button>
+    <button role="tab" data-tab="chanser" aria-selected="false" class="t-chanser">🔍 Alla program</button>
+    <button role="tab" data-tab="statistik" aria-selected="false" class="t-stat">📊 Statistik</button>
+    <button role="tab" data-tab="regler" aria-selected="false" class="t-regler">📖 Så räknas det</button>
+  </nav>
+
+  <!-- ================= FLIK: MITT MÅL ================= -->
+  <section id="tab-mal" role="tabpanel">
+    <div class="card hero">
+      <div class="hero-emoji" aria-hidden="true">🚀</div>
+      <h2 class="big">Hej<span id="helloName"></span>! Vart vill du ta vägen?</h2>
+      <p class="sub">Berätta vad du drömmer om att plugga, så bygger vi en plan som är gjord just för dig – även om dina betyg inte räcker till idag.</p>
+      <label class="f name-f"><span>Vad heter du? <span class="muted">(valfritt)</span></span>
+        <input id="goalName" placeholder="t.ex. Alex" maxlength="40">
+      </label>
+    </div>
+
+    <div class="card step-card s1">
+      <div class="step-no">1</div>
+      <h2>Vilken utbildning drömmer du om?</h2>
+      <input type="search" id="goalSearch" class="big-input" placeholder="🔎 Sök, t.ex. psykolog, sjuksköterska, civilingenjör …">
+      <div id="goalCats"></div>
+    </div>
+
+    <div class="card step-card s2 hidden" id="goalStep2">
+      <div class="step-no">2</div>
+      <h2>Var vill du plugga <span id="goalProgName"></span>?</h2>
+      <p class="small muted">Gränserna är antagningspoängen från förra året (BI = gymnasiebetyg, HP = högskoleprovet). Vet du inte än? Välj ”Spelar ingen roll” så jämför vi alla orter.</p>
+      <div id="goalSchools" class="school-grid"></div>
+    </div>
+
+    <div class="card step-card s3 hidden" id="goalStep3">
+      <div class="step-no">3</div>
+      <div id="goalNext"></div>
+    </div>
+  </section>
+
+  <!-- ================= FLIK: MIN PLAN ================= -->
+  <section id="tab-plan" role="tabpanel" class="hidden">
+    <div id="planView"></div>
+  </section>
+
+  <!-- ================= FLIK 1: BETYG ================= -->
+  <section id="tab-betyg" role="tabpanel" class="hidden">
+    <div class="card">
+      <div class="row">
+        <label class="f">Hur vill du mata in?
+          <select id="mode">
+            <option value="kurser">Kurs för kurs (rekommenderas)</option>
+            <option value="direkt">Jag vet redan mitt jämförelsetal/meritvärde</option>
+          </select>
+        </label>
+        <label class="f">Examen
+          <select id="examType">
+            <option value="hf">Högskoleförberedande examen</option>
+            <option value="yrkes">Yrkesexamen</option>
+            <option value="none">Ingen examen (studiebevis) / inte klar</option>
+          </select>
+        </label>
+        <label class="f">Högskoleprovet (0,00–2,00, valfritt)
+          <input type="number" id="hp" min="0" max="2" step="0.05" placeholder="t.ex. 1,15">
+        </label>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Appen räknar enligt reglerna för <b>Gy11</b> (kursbetyg). Började du gymnasiet hösten 2025 eller senare (<b>Gy25</b>, ämnesbetyg) – se fliken <i>Så räknas det</i>.</p>
+    </div>
+
+    <!-- Kurs-läge -->
+    <div id="kursMode">
+      <div class="card">
+        <h2>Dina kurser och betyg</h2>
+        <div class="row" style="margin-bottom:10px">
+          <span class="small muted">Fyll i ett typiskt upplägg och ändra sedan efter din studieplan:</span>
+          <span id="presetButtons" class="row" style="gap:6px"></span>
+          <button class="b" id="clearCourses">Töm listan</button>
+        </div>
+        <p class="small" style="margin:4px 0 10px"><b>Kryssa i de kurser du har läst och välj betyget.</b> Väljer du ett betyg kryssas kursen i automatiskt. Poängen är redan ifyllda.</p>
+        <div class="sumbar" id="courseCount"></div>
+        <div id="picker"></div>
+        <p class="small muted" style="margin-top:10px">
+          <b>Utökad</b> = kurs utöver examens 2 500 poäng. <b>Komplettering</b> = kurs du läst eller höjt efteråt (t.ex. på Komvux). Då söker du i urvalsgrupp BII med det nya meritvärdet och i BI med det gamla. Kursen kryssad men utan betyg = inte betygsatt än (räknas inte).
+        </p>
+      </div>
+    </div>
+
+    <!-- Direkt-läge -->
+    <div id="direktMode" class="hidden">
+      <div class="card">
+        <h2>Ditt jämförelsetal och dina meritpoäng</h2>
+        <div class="row">
+          <label class="f">Jämförelsetal (0–20)<input type="number" id="dJt" min="0" max="20" step="0.01"></label>
+          <label class="f">Meritpoäng (0–2,5)<input type="number" id="dMp" min="0" max="2.5" step="0.5"></label>
+          <label class="f">Jämförelsetal med kompletteringar (BII, valfritt)<input type="number" id="dJt2" min="0" max="20" step="0.01"></label>
+        </div>
+        <h3>Kurser du har klarat (lägst E)</h3>
+        <p class="small muted">Behövs för att kontrollera särskild behörighet.</p>
+        <div class="checks" id="tokenChecks"></div>
+        <p class="small muted">Obs! Meritpoäng för en kurs som krävs för behörighet räknas inte. I det här läget kan appen inte dra av dem automatiskt – kurs-för-kurs-läget räknar rätt per program.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Resultat</h2>
+      <div class="kpis" id="kpis"></div>
+      <details style="margin-top:12px"><summary class="link">Visa uträkningen steg för steg</summary><div class="calc" id="calcSteps"></div></details>
+      <div id="grundBox"></div>
+      <div style="margin-top:12px" class="row"><button class="b primary" data-goto="plan">🗺️ Se min plan →</button><button class="b" data-goto="chanser">Se alla program</button></div>
+    </div>
+  </section>
+
+  <!-- ================= FLIK 2: CHANSER ================= -->
+  <section id="tab-chanser" role="tabpanel" class="hidden">
+    <div class="card">
+      <div class="row">
+        <label class="f">Sök program/lärosäte/ort<input type="search" id="q" placeholder="t.ex. psykolog, Lund"></label>
+        <label class="f">Område<select id="cat"><option value="">Alla</option></select></label>
+        <label class="f">Sortera<select id="sort">
+          <option value="status">Chans (bäst först)</option><option value="poang">Antagningspoäng (högst först)</option><option value="namn">Namn</option>
+        </select></label>
+        <label class="f" title="Hur nära gränsen räknas som 'nästan'">"Nästan" = inom<span class="row" style="gap:4px"><input type="number" id="nearB" value="1.0" step="0.1" min="0"> mv / <input type="number" id="nearH" value="0.10" step="0.05" min="0"> HP</span></label>
+      </div>
+      <div class="chips" id="statusChips"></div>
+      <p class="small muted" id="compareNote"></p>
+    </div>
+    <div id="programList"></div>
+    <div class="card">
+      <h2>Andra vägar efter gymnasiet</h2>
+      <div id="otherPaths"></div>
+    </div>
+  </section>
+
+  <!-- ================= FLIK 3: STATISTIK ================= -->
+  <section id="tab-statistik" role="tabpanel" class="hidden">
+    <div class="card">
+      <h2>Antagningsstatistik i appen</h2>
+      <div id="statInfo"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="b" id="resetData">Återställ till UHR-datan (HT 2026)</button>
+        <button class="b" id="exportCsv">Exportera som CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Importera nyare statistik</h2>
+      <ol class="small">
+        <li>Gå till <a href="https://www.uhr.se/studier-och-antagning/antagningsstatistik/" target="_blank" rel="noopener">UHR:s antagningsstatistik</a>, välj termin och sök (t.ex. <i>sjuksköterskeprogrammet</i>).</li>
+        <li>Under <i>Filter och visningsalternativ</i> kan du välja urval 1/2 och fler urvalsgrupper (t.ex. BII).</li>
+        <li>Klicka <b>Spara som CSV-fil</b> och läs in filen här – eller markera resultatlistan på sidan, kopiera och klistra in i rutan.</li>
+      </ol>
+      <div class="row">
+        <label class="f">CSV-fil<input type="file" id="csvFile" accept=".csv,.txt,.tsv"></label>
+        <label class="f">Termin om filen saknar den<input id="importTerm" placeholder="t.ex. HT 2026" style="width:140px"></label>
+        <label class="f">Vid import<select id="importMode"><option value="merge">Lägg till / uppdatera</option><option value="replace">Ersätt allt</option></select></label>
+      </div>
+      <label class="f" style="margin-top:10px">…eller klistra in CSV eller kopierad text från UHR:s resultatsida
+        <textarea id="pasteBox" placeholder="Anmälningskod;Utbildning;Lärosäte;Ort;BI;BII;HP;Krav&#10;KTH-32102;Civilingenjörsutbildning i datateknik;KTH;Stockholm;20,63;;1,50;Fy2 Ke1 Ma4"></textarea>
+      </label>
+      <div class="row" style="margin-top:8px"><button class="b primary" id="doImport">Importera</button><span id="importMsg" class="small"></span></div>
+      <details class="small" style="margin-top:10px"><summary class="link">Format som stöds</summary>
+        <p>Kolumner känns igen på namnet (skiftläge spelar ingen roll), avgränsare <code>;</code>, <code>,</code> eller tab, decimalkomma eller -punkt:</p>
+        <ul class="tokens">
+          <li><b>Brett format</b> (en rad per utbildning): <code>Anmälningskod</code>, <code>Utbildning/Namn</code>, <code>Lärosäte</code>, <code>Ort/Studieort</code>, <code>Termin</code>, <code>BI</code>, <code>BII</code>, <code>HP</code>, <code>Krav</code>.</li>
+          <li><b>Långt format</b> (en rad per urvalsgrupp, som i UHR:s export): kolumnerna <code>Urvalsgrupp</code> och <code>Antagningspoäng/Poäng</code> slås ihop per anmälningskod.</li>
+          <li><code>*</code> betyder att alla behöriga antogs.</li>
+          <li><b>Krav</b> skrivs som koder åtskilda med mellanslag: <span id="tokenList"></span></li>
+        </ul>
+        <p>Program utan krav-kolumn får kraven från ett exempelprogram med samma anmälningskod, annars "okänt" – du kan fylla i dem i tabellen nedan.</p>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Program och behörighetskrav</h2>
+      <p class="small muted">Ändra krav genom att skriva koder (t.ex. <code>Ma4 Fy2 Ke1</code>). Kraven är typiska krav – kontrollera alltid på antagning.se.</p>
+      <div class="row" style="margin-bottom:8px"><label class="f">Sök i tabellen<input type="search" id="statQ" placeholder="t.ex. industriell ekonomi, KTH"></label><span id="statCount" class="small muted"></span></div>
+      <div style="overflow-x:auto"><table id="progTable"><thead><tr><th>Kod</th><th>Utbildning</th><th>Lärosäte</th><th>Termin</th><th class="num">BI</th><th class="num">BII</th><th class="num">HP</th><th style="width:22%">Krav</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= FLIK 4: REGLER ================= -->
+  <section id="tab-regler" role="tabpanel" class="hidden">
+    <div class="card">
+      <h2>Så räknas meritvärdet (Gy11)</h2>
+      <ol>
+        <li>Varje betyg får ett värde: <b>A = 20</b>, <b>B = 17,5</b>, <b>C = 15</b>, <b>D = 12,5</b>, <b>E = 10</b>, <b>F = 0</b>.</li>
+        <li>Värdet multipliceras med kursens poäng (B i en kurs på 100 poäng = 17,5 × 100 = 1 750).</li>
+        <li>Alla kurser i examen räknas, <b>utom gymnasiearbetet</b>. Utökade kurser räknas bara om de krävs för behörighet eller ger meritpoäng (den kombination som ger bäst meritvärde väljs).</li>
+        <li>Summan delas med antalet poäng → <b>jämförelsetalet</b> (max 20,00).</li>
+        <li>Lägg till <b>meritpoäng</b> (max 2,5) → <b>meritvärdet</b> (max 22,50).</li>
+      </ol>
+      <h3>Meritpoäng (lägst E, inte kurser som krävs för behörighet eller underliggande kurser)</h3>
+      <div class="grid2">
+        <div><b>Moderna språk – max 1,5</b><br>Steg 3: 0,5 · Steg 4: 1,0 · Steg 5: 0,5. Krävs steg 3 ger steg 4 + 5 tillsammans 1,5. Har du steg 4 men inte steg 5 kan ett annat modernt språk (lägst steg 2) ge 0,5. Inte svenska, engelska eller modersmål; svenskt teckenspråk räknas.</div>
+        <div><b>Engelska – max 1,0</b><br>Engelska 7: 1,0.<br><br><b>Matematik – max 1,5</b><br>Matematik 2, 3 och 4: 0,5 vardera · Matematik 5: 1,0 · varje kurs i matematik specialisering: 0,5.</div>
+      </div>
+      <p class="small muted">Kurser från basår och folkhögskola ger aldrig meritpoäng. Eftersom kraven styr vad som räknas kan ditt meritvärde skilja sig mellan olika program – appen räknar fram det per program.</p>
+      <h3>Grundläggande behörighet</h3>
+      <p>Högskoleförberedande examen ger grundläggande behörighet. Med yrkesexamen krävs dessutom lägst E i <b>Svenska 2 och 3</b> (eller Svenska som andraspråk 2 och 3) och <b>Engelska 6</b>.</p>
+      <h3>Urvalsgrupper</h3>
+      <ul>
+        <li><b>BI</b> – gymnasiebetyg utan komplettering. <b>BII</b> – gymnasiebetyg med komplettering. Har du höjt ett betyg eller läst en meritkurs konkurrerar du i båda (BI med det gamla och BII med det nya meritvärdet). Har du kompletterat för särskild behörighet konkurrerar du i BII. Har du yrkesexamen och kompletterat för grundläggande behörighet ingår du i BI.</li>
+        <li><b>BF</b> – folkhögskola. <b>HP</b> – högskoleprovet (minst en tredjedel av platserna fördelas normalt på betyg och minst en tredjedel på högskoleprovet).</li>
+        <li><b>Antagningspoäng</b> = lägsta meritvärdet/provresultatet bland antagna i gruppen. <code>*</code> = alla behöriga antogs.</li>
+      </ul>
+      <h3>Gy25 (började gymnasiet hösten 2025 eller senare)</h3>
+      <p>I Gy25 får du ämnesbetyg per nivå i stället för kursbetyg. Grundprincipen är densamma (betygsvärde × poäng / totala poäng). Du kan mata in varje ämnesnivå som en egen rad (välj närmaste kurs eller <i>Övrig kurs</i> med rätt poäng). <b>Reglerna för meritpoäng och för blandade betyg i Gy25 håller på att ändras</b> – regeringen har föreslagit ett nytt betygssystem och en ny modell för meritvärde (prop. 2025/26:197) och UHR har tillstyrkt att meritpoängen tas bort. Kontrollera de regler som gäller för din antagningsomgång på antagning.se.</p>
+      <h3>Källor</h3>
+      <ul class="small">
+        <li><a href="https://www.uhr.se/globalassets/syv/infomaterial-faktablad/infor-anmalan/faktablad-gymnasieexamen-gy11.pdf" target="_blank" rel="noopener">UHR/Antagning.se: Faktablad – För dig med examen från gymnasieskolan (Gy11)</a></li>
+        <li><a href="https://www.uhr.se/studier-och-antagning/antagningsstatistik/" target="_blank" rel="noopener">UHR: Antagningsstatistik</a> och <a href="https://www.uhr.se/studier-och-antagning/antagningsstatistik/urval-och-urvalsgrupper/" target="_blank" rel="noopener">Urval och urvalsgrupper</a></li>
+        <li><a href="https://www.antagning.se/" target="_blank" rel="noopener">Antagning.se</a> – behörighetskrav per utbildning, räknehjälp och anmälan</li>
+        <li><a href="https://uhr.se/globalassets/_uhr.se/publikationer/lagar-och-regler2/uhrfs/2024/uhrfs-2024-7-foreskrifter-om-grundlaggande-behorighet-och-urval.pdf" target="_blank" rel="noopener">UHRFS 2024:7 – föreskrifter om grundläggande behörighet och urval</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  Verktyget ger en uppskattning. Antagningspoäng är historiska och ändras varje år beroende på antal sökande och platser. Det officiella beskedet får du alltid via antagning.se. Prata gärna med en studie- och yrkesvägledare (SYV).
+  Allt du skriver sparas bara i din egen webbläsare.
+</footer>
+
+<script src="engine.js?v=9"></script>
+<script src="data.js?v=9"></script>
+<script src="data-uhr.js?v=9"></script>
+<script src="search.js?v=9"></script>
+<script src="app.js?v=9"></script>
+</body>
+</html>

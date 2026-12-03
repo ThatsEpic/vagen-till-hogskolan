@@ -1,0 +1,6 @@
+# Lokala inställningar för Claude/editor
+.claude/
+.vscode/
+*.log
+Thumbs.db
+desktop.ini

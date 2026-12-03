@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head><meta charset="utf-8"><title>Tester – meritvärdesmotorn</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:20px;max-width:900px}.p{color:#1f7a46}.f{color:#a3341f;font-weight:700}code{background:#eee;padding:1px 4px}</style>
+</head>
+<body>
+<h1>Räkneexempel / tester för engine.js</h1>
+<p>Förväntade värden är uträknade för hand enligt UHR:s faktablad (Gy11).</p>
+<div id="out"></div>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+const M = Merit, out = [];
+let pass = 0, fail = 0;
+function eq(name, got, exp) {
+  const ok = typeof exp === 'number' ? Math.abs(got - exp) < 0.005 : JSON.stringify(got) === JSON.stringify(exp);
+  ok ? pass++ : fail++;
+  out.push('<div class="' + (ok ? 'p' : 'f') + '">' + (ok ? '✔' : '✘') + ' ' + name + ' – fick <code>' + JSON.stringify(got) + '</code>, väntat <code>' + JSON.stringify(exp) + '</code></div>');
+}
+const R = (id, grade, extra) => Object.assign({ id, name: (M.COURSE[id] || {}).name, p: (M.COURSE[id] || { p: 100 }).p, grade, lang: '', utokad: false, kompl: false, origGrade: '' }, extra || {});
+const ev = (rows, krav, opts) => M.evaluate(rows, krav || [], Object.assign({ examType: 'hf', group: 'BII' }, opts || {}));
+
+// 1. Faktabladets exempel: B i en kurs på 100 poäng = 1 750
+eq('B × 100 p = 1750', M.comparisonNumber([R('Sv1', 'B')]).sum, 1750);
+
+// 2. Blandade betyg inkl. F (F räknas som 0 i examen)
+// (20·100 + 15·100 + 17,5·100 + 10·100 + 0·100) / 500 = 12,50
+const mixed = [R('Sv1', 'A'), R('Sv2', 'C'), R('En5', 'B'), R('Ma1b', 'E'), R('Idh1', 'F')];
+eq('Blandade betyg: jämförelsetal 12,50', ev(mixed).jamforelsetal, 12.5);
+eq('Blandade betyg: inga meritpoäng', ev(mixed).merit.total, 0);
+
+// 3. Gymnasiearbetet räknas inte
+eq('Gymnasiearbete (F) påverkar inte', ev(mixed.concat([R('GA', 'F')])).jamforelsetal, 12.5);
+
+// 4. NA med bara A: jt 20,00; merit Ma2c+Ma3c+Ma4 = 1,5 + Tyska 3+4 = 1,5 → 3,0 → tak 2,5 → 22,50
+const naA = SeedData.PRESETS.NA.courses.map(x => Array.isArray(x) ? (x[0] === 'Ovr' ? R('Ovr', 'A', { name: x[1], p: x[2] }) : R(x[0], 'A', { lang: x[1] })) : R(x, 'A'));
+const naAll = ev(naA);
+eq('NA alla A: jämförelsetal 20,00', naAll.jamforelsetal, 20);
+eq('NA alla A: meritpoäng före tak 3,0', naAll.merit.raw, 3.0);
+eq('NA alla A: meritvärde 22,50 (taket)', naAll.meritvarde, 22.5);
+eq('NA: examen = 2400 p utan gymnasiearbetet', naAll.jt.points, 2400);
+
+// 5. Samma elev till läkarprogrammet (kräver Ma4): Ma2–Ma4 ger inga meritpoäng → 20 + 1,5 = 21,50
+eq('NA alla A till läkarprogrammet: 21,50', ev(naA, ['Bi2', 'Fy2', 'Ke2', 'Ma4']).meritvarde, 21.5);
+
+// 6. Utökad Engelska 7 med E höjer meritvärdet trots lägre jämförelsetal
+// Bas: 5×A + 5×C (100 p) = 17,50. Med En7 E: (17500+1000)/1100 = 16,82 + 1,0 = 17,82
+const base = ['Sv1', 'Sv2', 'Sv3', 'En5', 'En6'].map(id => R(id, 'A')).concat(['Hi1b', 'Idh1', 'Nk1b', 'Sh1b', 'Ma1b'].map(id => R(id, 'C')));
+eq('Bas: 17,50', ev(base).meritvarde, 17.5);
+const withEn7 = ev(base.concat([R('En7', 'E', { utokad: true })]));
+eq('Utökad En7 (E): jämförelsetal 16,82', withEn7.jamforelsetal, 16.82);
+eq('Utökad En7 (E): meritvärde 17,82', withEn7.meritvarde, 17.82);
+eq('Utökad En7 (F): räknas inte, 17,50', ev(base.concat([R('En7', 'F', { utokad: true })])).meritvarde, 17.5);
+
+// 7. Utökad kurs som varken krävs eller ger meritpoäng räknas inte (även om betyget är A)
+eq('Utökad övrig kurs (A) räknas inte', ev(base.concat([R('Ovr', 'A', { utokad: true, name: 'Extra' })])).meritvarde, 17.5);
+
+// 8. Underliggande kurser: Ma1c,Sv1,En5 A; Ma1c–Ma4 C → (2·2000 + 4·1500)/600 = 16,67
+const ma = [R('Sv1', 'A'), R('En5', 'A'), R('Ma1c', 'C'), R('Ma2c', 'C'), R('Ma3c', 'C'), R('Ma4', 'C')];
+eq('Matte utan krav: 16,67 + 1,5 = 18,17', ev(ma).meritvarde, 18.17);
+eq('Matte, program kräver Ma4: 16,67 + 0', ev(ma, ['Ma4']).meritvarde, 16.67);
+eq('Matte, program kräver Ma3c: bara Ma4 ger 0,5 → 17,17', ev(ma, ['Ma3c']).meritvarde, 17.17);
+// Utökad Ma5 (A) när Ma4 krävs: (10000+2000)/700 = 17,14 + 1,0 = 18,14
+eq('Utökad Ma5 (A), kräver Ma4: 18,14', ev(ma.concat([R('Ma5', 'A', { utokad: true })]), ['Ma4']).meritvarde, 18.14);
+
+// 9. Tak per område
+eq('Matematik max 1,5 (Ma2c+3c+4+5 = 2,5)', M.meritPoints([R('Ma2c', 'E'), R('Ma3c', 'E'), R('Ma4', 'E'), R('Ma5', 'E')], { mathLvl: 0, mlStep: 0, ids: new Set() }).math, 1.5);
+const ex0 = { mathLvl: 0, mlStep: 0, ids: new Set() };
+eq('Tyska steg 3 = 0,5', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' })], ex0).ml, 0.5);
+eq('Tyska steg 3+4 = 1,5', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' }), R('ML4', 'C', { lang: 'Tyska' })], ex0).ml, 1.5);
+eq('Tyska 3+4+5 = 2,0 → tak 1,5', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' }), R('ML4', 'C', { lang: 'Tyska' }), R('ML5', 'C', { lang: 'Tyska' })], ex0).ml, 1.5);
+eq('Steg 3 krävs: Tyska 4+5 = 1,5', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' }), R('ML4', 'C', { lang: 'Tyska' }), R('ML5', 'C', { lang: 'Tyska' })], { mathLvl: 0, mlStep: 3, ids: new Set() }).ml, 1.5);
+eq('Steg 3 krävs: Tyska 4 + Spanska 2 = 1,5', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' }), R('ML4', 'C', { lang: 'Tyska' }), R('ML2', 'C', { lang: 'Spanska' })], { mathLvl: 0, mlStep: 3, ids: new Set() }).ml, 1.5);
+eq('Steg 3 krävs: bara Tyska 4 = 1,0', M.meritPoints([R('ML3', 'C', { lang: 'Tyska' }), R('ML4', 'C', { lang: 'Tyska' })], { mathLvl: 0, mlStep: 3, ids: new Set() }).ml, 1.0);
+eq('F ger inga meritpoäng', M.meritPoints([R('En7', 'F')], ex0).total, 0);
+eq('Engelska 7 = 1,0', M.meritPoints([R('En7', 'E')], ex0).eng, 1.0);
+
+// 10. Behörighet
+const te = SeedData.PRESETS.TE.courses.map(x => Array.isArray(x) ? R('Ovr', 'C', { name: x[1], p: x[2] }) : R(x, 'C'));
+const teCiv = ev(te, ['Fy2', 'Ke1', 'Ma4']);
+eq('TE → civilingenjör: saknar bara Fy2', teCiv.missing.map(m => m.token), ['Fy2']);
+eq('TE → civilingenjör: inte behörig', teCiv.eligible, false);
+eq('Nk1b uppfylls av Bi1+Fy1a+Ke1', M.checkReq([R('Bi1', 'E'), R('Fy1a', 'E'), R('Ke1', 'E')], M.REQ.Nk1b).ok, true);
+eq('Sh1b uppfylls av Sh1a1+Sh1a2', M.checkReq([R('Sh1a1', 'E'), R('Sh1a2', 'D')], M.REQ.Sh1b).ok, true);
+eq('Fy1 med F är inte uppfyllt', M.checkReq([R('Fy1a', 'F')], M.REQ.Fy1).ok, false);
+
+// 11. Yrkesexamen: grundläggande behörighet kräver Sv2, Sv3, En6
+const vo = SeedData.PRESETS.VO.courses.map(x => Array.isArray(x) ? R('Ovr', 'B', { name: x[1], p: x[2] }) : R(x, 'B'));
+const voEv = ev(vo, [], { examType: 'yrkes' });
+eq('VO: saknar grundläggande behörighet', voEv.grund.ok, false);
+eq('VO: saknade kurser', voEv.grund.missing.map(m => m.courses), [['Sv2', 'Sv3'], ['En6']]);
+const voKompl = vo.concat([R('Sv2', 'C', { kompl: true }), R('Sv3', 'C', { kompl: true }), R('En6', 'C', { kompl: true })]);
+eq('VO + Sv2/Sv3/En6 på Komvux: behörig i BI (grundläggande räknas i BI)', ev(voKompl, [], { examType: 'yrkes', group: 'BI' }).eligible, true);
+
+// 12. BI/BII
+const raised = base.map((r, i) => i === 5 ? Object.assign({}, r, { grade: 'A', kompl: true, origGrade: 'C' }) : r);
+eq('Höjt betyg C→A: BI = 17,50', ev(raised, [], { group: 'BI' }).meritvarde, 17.5);
+eq('Höjt betyg C→A: BII = 18,00', ev(raised, [], { group: 'BII' }).meritvarde, 18.0);
+const plusFy2 = te.concat([R('Fy2', 'B', { kompl: true, utokad: true })]);
+eq('Fy2 kompletterad: ej behörig i BI', ev(plusFy2, ['Fy2', 'Ke1', 'Ma4'], { group: 'BI' }).eligible, false);
+eq('Fy2 kompletterad: behörig i BII', ev(plusFy2, ['Fy2', 'Ke1', 'Ma4'], { group: 'BII' }).eligible, true);
+
+// 13. Jämförelse mot antagningspoäng
+const prog = { BI: '17.29', HP: '1.30' };
+eq('18,00 mot 17,29 → kommer in', M.classify(prog, { BI: 18.0 }).status, 'in');
+eq('16,50 mot 17,29 → nästan', M.classify(prog, { BI: 16.5 }).status, 'near');
+eq('15,00 mot 17,29 → inte', M.classify(prog, { BI: 15.0 }).status, 'out');
+eq('HP 1,25 mot 1,30 → nästan', M.classify(prog, { BI: 10, HP: 1.25 }).status, 'near');
+eq('HP 1,35 räcker → kommer in', M.classify(prog, { BI: 10, HP: 1.35 }).status, 'in');
+eq('"*" = alla behöriga antogs → kommer in', M.classify({ BI: '*' }, { BI: 10 }).status, 'in');
+eq('Decimalkomma tolkas', M.parseCutoff('21,70').value, 21.7);
+
+document.getElementById('out').innerHTML = '<h2 class="' + (fail ? 'f' : 'p') + '">' + pass + ' godkända, ' + fail + ' underkända</h2>' + out.join('');
+document.title = (fail ? 'FAIL ' : 'OK ') + pass + '/' + (pass + fail);
+</script>
+</body>
+</html>
