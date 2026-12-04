@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0819">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
   :root {
     --bg: #f7f4ff; --card: #ffffff; --ink: #1f1640; --muted: #6b6585; --line: #e7e1f7;
@@ -290,7 +290,6 @@
     --sunset: linear-gradient(135deg, #ff3d8b 0%, #ff8a3d 55%, #ffd23f 100%);
     --neon: linear-gradient(135deg, #8d5cff, #ff3d8b);
     --display: "Anton", "Bebas Neue", Impact, "Arial Narrow Bold", sans-serif;
-    --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   }
   body { font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background-color: var(--bg);
     background-image: radial-gradient(1200px 500px at 50% -120px, rgba(141,92,255,.28), transparent 70%),
@@ -302,33 +301,32 @@
   /* --- Header: solnedgång med palmer --- */
   header { padding-top: 18px; }
   .skyline { position: relative; overflow: hidden; border-radius: 26px; padding: 30px 28px 26px; min-height: 230px; isolation: isolate;
-    background: linear-gradient(180deg, #1a0f45 0%, #4a1a7a 34%, #b92b7c 62%, #ff7a45 84%, #ffc25a 100%);
+    background: linear-gradient(180deg, #1a0f45 0%, #3d1770 28%, #a3277c 50%, #ff6a4a 62%, #ffb45a 70%, #2a0f45 74%);
     box-shadow: 0 20px 60px rgba(255,61,139,.18), inset 0 0 0 1px rgba(255,255,255,.08); }
-  .skyline .sun { position: absolute; z-index: -2; right: 13%; bottom: -70px; width: 230px; height: 230px; border-radius: 50%;
-    background: linear-gradient(180deg, #fff3a8, #ffb347 45%, #ff3d8b 100%);
-    -webkit-mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 19px); mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 19px);
-    filter: drop-shadow(0 0 30px rgba(255,140,60,.6)); }
   .skyline .stars { position: absolute; inset: 0; z-index: -3; opacity: .7;
     background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 9%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 22%, #fff, transparent),
       radial-gradient(1px 1px at 58% 12%, #fff, transparent), radial-gradient(1px 1px at 71% 26%, #fff, transparent), radial-gradient(1.5px 1.5px at 86% 8%, #fff, transparent), radial-gradient(1px 1px at 93% 30%, #fff, transparent); }
-  .skyline .palms { position: absolute; z-index: -1; bottom: 0; right: 0; height: 100%; width: auto; pointer-events: none; }
-  .skyline .floor { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 34px; background: linear-gradient(180deg, transparent, rgba(11,8,25,.55)); }
+  .skyline .scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scene .lamp { animation: glow 3.5s ease-in-out infinite; }
+  .scene .lamp:nth-of-type(2n) { animation-delay: 1.2s; }
+  @keyframes glow { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
   .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #fff;
     background: rgba(11,8,25,.45); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 5px 12px; backdrop-filter: blur(4px); }
   .kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
   h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; margin: 10px 0 8px; padding-top: .12em;
-    font-size: clamp(2.4rem, 6.4vw, 4.4rem); max-width: 70%;
+    font-size: clamp(2.4rem, 6.4vw, 4.4rem); max-width: 60%;
     background: linear-gradient(180deg, #fff 0%, #ffe9a8 45%, #ff9ac4 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 3px 0 rgba(60,10,80,.55)) drop-shadow(0 0 22px rgba(255,61,139,.45)); }
   h1 .logo { font-size: .7em; vertical-align: .12em; filter: none; }
-  header .sub { font-family: var(--hand); font-size: 1.55rem; line-height: 1.15; color: #fff; max-width: 520px; text-shadow: 0 2px 10px rgba(40,0,60,.5); }
+  header .sub { font-size: 1.08rem; font-weight: 500; line-height: 1.45; color: rgba(255,255,255,.92); max-width: 440px; text-shadow: 0 1px 8px rgba(30,0,50,.55); }
   .banner { background: var(--card); border-color: var(--line); border-radius: 14px; }
   .account-btn { top: 34px; right: 38px; background: rgba(11,8,25,.55); border: 1px solid rgba(255,255,255,.25); color: #fff; backdrop-filter: blur(6px); box-shadow: none; }
   .account-btn .st { color: rgba(255,255,255,.75); }
   .account-btn .av { background: var(--sunset); color: #2a0c2e; }
   @media (max-width: 640px) {
-    .skyline { padding: 20px 18px; min-height: 0; } h1 { max-width: 100%; } .skyline .sun { width: 150px; height: 150px; bottom: -50px; right: 4%; }
-    .skyline .palms { opacity: .55; } .account-btn { position: static; margin: 0 0 12px; background: rgba(11,8,25,.55); }
+    .skyline { padding: 20px 18px 190px; min-height: 0; } h1 { max-width: 100%; }
+    .skyline .scene { inset: auto; top: auto; bottom: 0; left: calc(50% - 698px); width: 900px; height: 195px; }
+    .account-btn { position: static; margin: 0 0 12px; background: rgba(11,8,25,.55); }
   }
 
   /* --- Flikar som pärmregister --- */
@@ -367,28 +365,25 @@
   .calc, .tokens code { background: #0f0b22; }
 
   /* --- Skol-detaljer --- */
-  /* Rubriker med överstrykningspenna */
   h2 { letter-spacing: -.01em; }
-  .sec-h h2, .card > h2:first-child { background: linear-gradient(180deg, transparent 62%, rgba(255,210,63,.28) 62%, rgba(255,210,63,.28) 92%, transparent 92%); display: inline; padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .card > h2:first-child { display: inline-block; margin-bottom: 12px; }
   h2.big { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.05; }
-  /* Startkortet som ett linjerat anteckningsblock (mörk version) */
-  .hero, .hero:not(.x) { position: relative; overflow: hidden; padding-left: 64px; padding-right: 64px;
-    background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(39,211,255,.09) 31px 32px), linear-gradient(180deg, var(--card-2), var(--card)); }
-  .hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: 44px; width: 2px; background: rgba(255,95,126,.45); }
-  .hero::after { content: ""; position: absolute; top: 22px; bottom: 22px; left: 14px; width: 14px;
-    background: radial-gradient(circle at 7px 7px, var(--bg) 6px, rgba(255,255,255,.12) 6.5px, transparent 7.5px) 0 0 / 14px 64px repeat-y; }
+  /* Startkortet: rent kort med mjukt ljus och gradientkant */
+  .hero, .hero:not(.x) { position: relative; overflow: hidden; padding: 34px 24px 28px; border: 1px solid transparent;
+    background: radial-gradient(600px 220px at 50% -60px, rgba(255,61,139,.16), transparent 70%), radial-gradient(500px 200px at 100% 120%, rgba(39,211,255,.10), transparent 70%),
+      linear-gradient(180deg, var(--card-2), var(--card)) padding-box,
+      linear-gradient(135deg, rgba(255,61,139,.55), rgba(141,92,255,.35) 40%, rgba(39,211,255,.4)) border-box; }
   .hero .sub { font-size: 1rem; }
-  @media (max-width: 600px) { .hero, .hero:not(.x) { padding-left: 52px; padding-right: 16px; } .hero::before { left: 38px; } .hero::after { left: 10px; } }
-  /* Stegnummer som betygsstämplar */
-  .step-no { border-radius: 10px; transform: rotate(-6deg); font-family: var(--display); font-weight: 400; font-size: 1.35rem; box-shadow: 0 0 0 2px rgba(255,255,255,.18) inset, 0 6px 16px rgba(0,0,0,.35); }
+  .hero-emoji { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 18px; display: grid; place-items: center; font-size: 2rem;
+    background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px rgba(255,61,139,.2); animation: none; }
+  /* Stegnummer */
+  .step-no { border-radius: 12px; font-family: var(--display); font-weight: 400; font-size: 1.35rem; box-shadow: 0 0 0 2px rgba(255,255,255,.18) inset, 0 6px 16px rgba(0,0,0,.35); }
   .s1 .step-no { background: var(--sunset); color: #2a0c2e; }
   .s2 .step-no { background: linear-gradient(135deg, var(--sky), var(--violet)); }
   .s3 .step-no { background: linear-gradient(135deg, var(--teal), var(--lime)); color: #08281e; }
   /* Coach-kortet: solnedgång */
   .coach { background: linear-gradient(160deg, #1a0f45 0%, #4a1a7a 45%, #b92b7c 80%, #ff7a45 100%); box-shadow: 0 20px 50px rgba(255,61,139,.2); }
   .coach h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 2rem; }
-  .coach .msg { background: rgba(11,8,25,.35); border: 1px solid rgba(255,255,255,.14); font-family: var(--hand); font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+  .coach .msg { background: rgba(11,8,25,.35); border: 1px solid rgba(255,255,255,.14); font-size: 1rem; font-weight: 600; line-height: 1.45; }
   .rings .center { font-family: var(--display); font-weight: 400; font-size: 1.9rem; }
   .rings .center small { font-family: "Inter", system-ui, sans-serif; font-weight: 800; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
   .meter { background: #0f0b22; box-shadow: inset 0 0 0 1px var(--line); }
@@ -401,11 +396,10 @@
   .check { border-radius: 8px; border: 2px solid var(--muted); }
   .check:checked { background: var(--teal); }
   .check:checked::after { color: #08281e; }
-  /* Märken som klistermärken */
-  .bdg { background: var(--card-2); border: 1px dashed var(--line); border-radius: 18px; transition: transform .15s; }
-  .bdg:nth-child(odd) { transform: rotate(-2deg); } .bdg:nth-child(even) { transform: rotate(1.5deg); }
+  /* Märken */
+  .bdg { background: var(--card-2); border: 1px solid var(--line); border-radius: 18px; transition: transform .15s; }
   .bdg.got, .bdg.got:not(.x) { background: linear-gradient(160deg, rgba(255,210,63,.18), var(--card-2)); border: 2px solid var(--yellow); box-shadow: 0 0 22px rgba(255,210,63,.18); }
-  .bdg:hover { transform: rotate(0) scale(1.05); }
+  .bdg:hover { transform: translateY(-2px); }
   .route { border-color: var(--line); background: rgba(255,255,255,.015); }
   .prog { background: var(--card); border-color: var(--line); }
   .grp { border-color: var(--line); background: rgba(255,255,255,.015); }
@@ -429,23 +423,63 @@
 <header>
   <div class="skyline">
     <div class="stars" aria-hidden="true"></div>
-    <div class="sun" aria-hidden="true"></div>
-    <svg class="palms" viewBox="0 0 300 230" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <svg class="scene" viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <defs>
-        <g id="palm" fill="#14061f">
-          <path d="M222 230 Q215 150 203 72 L209 71 Q224 150 236 230 Z"/>
-          <path d="M206 70 Q170 50 140 78 Q172 62 206 74 Z"/>
-          <path d="M206 72 Q178 80 160 112 Q184 84 208 76 Z"/>
-          <path d="M206 70 Q244 48 272 76 Q240 62 206 74 Z"/>
-          <path d="M206 72 Q236 82 252 114 Q228 86 204 76 Z"/>
-          <path d="M206 70 Q190 40 162 34 Q192 48 204 72 Z"/>
-          <path d="M206 70 Q226 38 254 36 Q224 50 208 72 Z"/>
-        </g>
+        <linearGradient id="scGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f45"/><stop offset="1" stop-color="#0b0819"/></linearGradient>
+        <linearGradient id="scRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1652"/><stop offset="1" stop-color="#120922"/></linearGradient>
+        <radialGradient id="scHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset=".45" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff3d8b" stop-opacity="0"/></radialGradient>
+        <filter id="scNeon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-      <use href="#palm" transform="translate(-11,69) scale(.7)" opacity=".85"/>
-      <use href="#palm"/>
+      <ellipse cx="930" cy="140" rx="280" ry="125" fill="url(#scHalo)"/>
+      <path d="M0 172 Q120 150 260 165 T520 160 T760 166 T1000 158 T1200 166 V172 H0Z" fill="#3a1258" opacity=".7"/>
+      <rect x="0" y="172" width="1200" height="88" fill="url(#scGnd)"/>
+      <line x1="0" y1="172" x2="1200" y2="172" stroke="#ff9a5a" stroke-opacity=".55" stroke-width="1.2"/>
+      <!-- Högskolan -->
+      <g fill="#1b0b33">
+        <rect x="750" y="126" width="94" height="44"/><rect x="1016" y="126" width="94" height="44"/>
+        <rect x="746" y="120" width="102" height="7"/><rect x="1012" y="120" width="102" height="7"/>
+        <rect x="840" y="112" width="180" height="50"/>
+        <rect x="834" y="102" width="192" height="12"/>
+        <polygon points="830,102 930,72 1030,102"/>
+        <rect x="908" y="40" width="44" height="36"/><rect x="904" y="36" width="52" height="6"/>
+        <path d="M906 37 Q930 4 954 37Z"/><rect x="928.5" y="0" width="3" height="10"/>
+        <rect x="820" y="162" width="220" height="5"/><rect x="808" y="166" width="244" height="6"/>
+      </g>
+      <g fill="#2c1452">
+        <rect x="850" y="114" width="10" height="48"/><rect x="880" y="114" width="10" height="48"/><rect x="910" y="114" width="10" height="48"/>
+        <rect x="940" y="114" width="10" height="48"/><rect x="970" y="114" width="10" height="48"/><rect x="1000" y="114" width="10" height="48"/>
+      </g>
+      <g fill="#ffcf70">
+        <rect x="865" y="124" width="10" height="26" opacity=".5"/><rect x="895" y="124" width="10" height="26" opacity=".6"/>
+        <rect x="955" y="124" width="10" height="26" opacity=".6"/><rect x="985" y="124" width="10" height="26" opacity=".45"/>
+        <rect x="922" y="132" width="16" height="30" opacity=".9" filter="url(#scNeon)"/>
+        <circle cx="930" cy="58" r="10" opacity=".9"/><circle cx="930" cy="91" r="4" opacity=".5"/>
+        <rect x="760" y="134" width="10" height="12" opacity=".5"/><rect x="782" y="134" width="10" height="12" opacity=".3"/><rect x="804" y="134" width="10" height="12" opacity=".55"/><rect x="826" y="134" width="10" height="12" opacity=".35"/>
+        <rect x="760" y="152" width="10" height="12" opacity=".3"/><rect x="782" y="152" width="10" height="12" opacity=".55"/><rect x="804" y="152" width="10" height="12" opacity=".4"/><rect x="826" y="152" width="10" height="12" opacity=".5"/>
+        <rect x="1026" y="134" width="10" height="12" opacity=".45"/><rect x="1048" y="134" width="10" height="12" opacity=".55"/><rect x="1070" y="134" width="10" height="12" opacity=".3"/><rect x="1092" y="134" width="10" height="12" opacity=".5"/>
+        <rect x="1026" y="152" width="10" height="12" opacity=".55"/><rect x="1048" y="152" width="10" height="12" opacity=".3"/><rect x="1070" y="152" width="10" height="12" opacity=".5"/><rect x="1092" y="152" width="10" height="12" opacity=".4"/>
+      </g>
+      <path d="M930 58 V50 M930 58 L936 61" stroke="#1b0b33" stroke-width="1.8" stroke-linecap="round"/>
+      <g fill="#150829">
+        <circle cx="722" cy="160" r="14"/><circle cx="706" cy="166" r="10"/><circle cx="1140" cy="158" r="16"/><circle cx="1160" cy="166" r="10"/>
+      </g>
+      <!-- Vägen -->
+      <polygon points="918,172 942,172 1200,260 660,260" fill="url(#scRoad)"/>
+      <g filter="url(#scNeon)" stroke-width="2.2" stroke-linecap="round">
+        <line x1="918" y1="172" x2="660" y2="260" stroke="#ff3d8b"/>
+        <line x1="942" y1="172" x2="1200" y2="260" stroke="#27d3ff"/>
+      </g>
+      <line x1="930" y1="175" x2="930" y2="260" stroke="#ffd23f" stroke-width="2.4" stroke-dasharray="2 5 3 6 5 8 8 10 12 14 18 16" opacity=".9"/>
+      <!-- Gatlyktor -->
+      <g stroke="#1b0b33" stroke-width="2">
+        <line x1="841.5" y1="194" x2="841.5" y2="178.5"/><line x1="777" y1="216" x2="777" y2="193"/><line x1="686.7" y1="246.8" x2="686.7" y2="213.3"/>
+        <line x1="1018.5" y1="194" x2="1018.5" y2="178.5"/><line x1="1083" y1="216" x2="1083" y2="193"/><line x1="1173.3" y1="246.8" x2="1173.3" y2="213.3"/>
+      </g>
+      <g fill="#ffe1a0" filter="url(#scNeon)">
+        <circle class="lamp" cx="841.5" cy="178.5" r="2.2"/><circle class="lamp" cx="777" cy="193" r="3"/><circle class="lamp" cx="686.7" cy="213.3" r="4"/>
+        <circle class="lamp" cx="1018.5" cy="178.5" r="2.2"/><circle class="lamp" cx="1083" cy="193" r="3"/><circle class="lamp" cx="1173.3" cy="213.3" r="4"/>
+      </g>
     </svg>
-    <div class="floor" aria-hidden="true"></div>
     <button id="accountBtn" class="account-btn" type="button"></button>
     <div class="kicker"><i></i>Antagning · Meritvärde · Plan</div>
     <h1><span class="logo" aria-hidden="true">🎓</span> Vägen till högskolan</h1>
@@ -675,16 +709,16 @@
   Allt du skriver sparas bara i din egen webbläsare.
 </footer>
 
-<script src="engine.js?v=14"></script>
-<script src="data.js?v=14"></script>
-<script src="data-uhr.js?v=14"></script>
-<script src="search.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="engine.js?v=15"></script>
+<script src="data.js?v=15"></script>
+<script src="data-uhr.js?v=15"></script>
+<script src="search.js?v=15"></script>
+<script src="app.js?v=15"></script>
 
 <!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
 <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 <script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
-<script src="account.js?v=14"></script>
+<script src="account.js?v=15"></script>
 </body>
 </html>
