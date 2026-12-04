@@ -928,7 +928,8 @@
     (e.missing || []).forEach(m => (m.res.missing || []).forEach(id => miss.push(id)));
     const { uniq } = withPrereqs(miss);
     const failed = id => gradedRows().some(r => r.id === id && r.grade === 'F');
-    out.beh = uniq.map(id => ({ id: 'beh-' + id, em: '🧱', title: (failed(id) ? 'Gör prövning eller läs om ' : 'Läs ') + M.COURSE[id].name, text: failed(id) ? 'Du har F – en prövning kan räcka. Annars Komvux.' : 'På Komvux i din hemkommun (avgiftsfritt, ofta på distans).', tags: [['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor heltid'], ['', M.COURSE[id].p + ' p']] }));
+    out.beh = uniq.map(id => ({ id: 'beh-' + id, em: '🧱', kind: failed(id) ? 'fail' : 'read', course: id, lang: '', title: (failed(id) ? 'Läs om eller gör prövning i ' : 'Läs ') + M.COURSE[id].name,
+      text: failed(id) ? 'Du har F – då får du läsa om kursen på Komvux, eller göra en prövning (du pluggar själv och skriver prov på hela kursen).' : 'På Komvux – avgiftsfritt, ofta på distans. Du har rätt att läsa kurser som krävs för behörighet.', tags: [['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor heltid'], ['', M.COURSE[id].p + ' p']] }));
     out.noExam = !!(e.grund && e.grund.noExam);
     if (e.direct) return out;
     // Utgångsläge: som om behörighetskurserna var klara med C
@@ -946,8 +947,8 @@
       rows = rows.map(x => x === r ? Object.assign({}, r, { grade: to, kompl: true, origGrade: r.grade }) : x);
       const nmv = evalFor(rows, p).meritvarde;
       if (nmv <= mv) continue;
-      out.grade.push({ id: 'raise-' + r.id + (r.lang || ''), em: '📈', title: 'Höj ' + (r.name || M.COURSE[r.id].name) + (r.lang ? ' (' + r.lang + ')' : '') + ' från ' + r.grade + ' till ' + to,
-        text: 'Läs om kursen på Komvux eller gör en prövning.', tags: [['gain', '+' + fmt(nmv - mv) + ' mv'], ['time', '≈ ' + Math.max(1, Math.ceil(r.p / 20)) + ' veckor']] });
+      out.grade.push({ id: 'raise-' + r.id + (r.lang || ''), em: '📈', kind: 'raise', course: r.id, lang: r.lang || '', title: 'Höj ' + (r.name || M.COURSE[r.id].name) + (r.lang ? ' (' + r.lang + ')' : '') + ' från ' + r.grade + ' till ' + to,
+        text: 'Gör en <b>prövning</b>: du pluggar själv och skriver prov på hela kursen (högst 500 kr, i valfri kommun). Komvux låter dig normalt inte läsa om en kurs du redan har godkänt i.', tags: [['gain', '+' + fmt(nmv - mv) + ' mv'], ['time', '≈ ' + Math.max(1, Math.ceil(r.p / 20)) + ' veckor']] });
       mv = nmv;
     }
     out.gradeMv = mv;
@@ -971,7 +972,7 @@
       const gain = M.round2(nmv - mmv);
       if (gain <= 0) return;
       mrows = next; mmv = nmv;
-      out.merit.push({ id: 'merit-' + id + lang, em: '⭐', title: 'Läs ' + M.COURSE[id].name + (lang ? ' – ' + lang : ''), text: 'Meritkurs på Komvux – räcker med E för meritpoängen.', tags: [['gain', '+' + fmt(gain) + ' mv'], ['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor']] });
+      out.merit.push({ id: 'merit-' + id + lang, em: '⭐', kind: 'merit', course: id, lang, title: 'Läs ' + M.COURSE[id].name + (lang ? ' – ' + lang : ''), text: 'Meritkurs – det räcker med E. Den krävs inte för behörighet, så du har ingen lagstadgad rätt till platsen, men många kommuner antar ändå. Alternativ: prövning.', tags: [['gain', '+' + fmt(gain) + ' mv'], ['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor']] });
     });
     out.meritMv = mmv;
     return out;
@@ -986,9 +987,205 @@
     }).join('') + '</svg>';
   }
   const workoutHTML = w => '<div class="workout' + (S.goal.done[w.id] ? ' done' : '') + (w.id === nextWid ? ' next' : '') + '"><div class="em">' + w.em + '</div><div>' + (w.id === nextWid ? '<span class="next-lbl">Nästa uppdrag</span>' : '') + '<div class="wt">' + esc(w.title) + '</div><div class="wd">' + w.text + '</div>' +
-    (w.tags && w.tags.length ? '<div class="tags">' + w.tags.map(t => '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>').join('') + '</div>' : '') + '</div>' +
+    (w.tags && w.tags.length ? '<div class="tags">' + w.tags.map(t => '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>').join('') + '</div>' : '') + workoutExtras(w) + '</div>' +
     '<input type="checkbox" class="check" data-wid="' + esc(w.id) + '" aria-label="Klart: ' + esc(w.title) + '"' + (S.goal.done[w.id] ? ' checked' : '') + '></div>';
   const secH = (ico, bg, title, note) => '<div class="sec-h"><div class="ico" style="background:' + bg + '">' + ico + '</div><div><h2>' + title + '</h2>' + (note ? '<div class="note">' + note + '</div>' : '') + '</div></div>';
+
+  // ---------- Komvux: länkar, kommun och kurser nära dig ----------
+  // Kurser hämtas från Skolverkets öppna API för planerade utbildningar (typeOfSchool=vuxgy = gymnasial komvux).
+  // Kommunen tas fram från position via OpenStreetMap (Nominatim) – positionen avrundas och bara kommunnamnet sparas.
+  const PE = 'https://api.skolverket.se/planned-educations/v4';
+  const PEH = { headers: { Accept: 'application/vnd.skolverket.plannededucations.api.v4.hal+json' } };
+  const LAN = { '01': 'Stockholms län', '03': 'Uppsala län', '04': 'Södermanlands län', '05': 'Östergötlands län', '06': 'Jönköpings län', '07': 'Kronobergs län', '08': 'Kalmar län', '09': 'Gotlands län', '10': 'Blekinge län', '12': 'Skåne län', '13': 'Hallands län', '14': 'Västra Götalands län', '17': 'Värmlands län', '18': 'Örebro län', '19': 'Västmanlands län', '20': 'Dalarnas län', '21': 'Gävleborgs län', '22': 'Västernorrlands län', '23': 'Jämtlands län', '24': 'Västerbottens län', '25': 'Norrbottens län' };
+  const peCache = new Map();
+  function peGet(path) {
+    if (peCache.has(path)) return peCache.get(path);
+    const pr = fetch(PE + path, PEH).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => j.body || j);
+    peCache.set(path, pr); pr.catch(() => peCache.delete(path));
+    return pr;
+  }
+  let kommunList = null;
+  async function kommuner() {
+    if (!kommunList) {
+      const b = await peGet('/support/geographical-areas');
+      kommunList = (Array.isArray(b) ? b : []).filter(a => a.areaType === 'MUNICIPALITY' && /^\d{4}$/.test(a.code)).map(a => ({ code: a.code, name: a.name })).sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+    }
+    return kommunList;
+  }
+  const place = () => (S.place && S.place.code ? S.place : null);
+  const gq = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  const courseName = (id, lang) => {
+    const c = M.COURSE[id]; if (!c) return id;
+    return c.ml ? (lang ? lang + ' ' + (c.ml + 0) : c.name) : c.name;
+  };
+  // Länkar per uppdrag
+  function linksFor(w) {
+    const k = place() ? place().name : '', inK = k ? ' i ' + k : '';
+    const nm = w.course ? courseName(w.course, w.lang) : '';
+    const subj = nm.replace(/\s+\S+$/, '');
+    const L = [];
+    const plan = ['Ämnesplan – vad kursen innehåller', gq('site:skolverket.se ämnesplan ' + subj)];
+    const komvux = ['Komvux' + (k ? inK : ' i din kommun'), gq('komvux ' + (k || '') + ' ansökan gymnasial')];
+    const prov = ['Prövning' + inK, gq('prövning komvux ' + (k || '') + ' ' + nm)];
+    if (w.kind === 'read') L.push(komvux, ['Utbildningsguiden (Skolverket)', 'https://utbildningsguiden.skolverket.se/'], plan);
+    if (w.kind === 'fail') L.push(komvux, prov, plan);
+    if (w.kind === 'merit') L.push(komvux, prov, plan);
+    if (w.kind === 'raise') {
+      L.push(prov, plan);
+      if (/^Ma/.test(w.course)) L.push(['Matteboken.se (gratis)', 'https://www.matteboken.se/']);
+    }
+    if (w.kind === 'hp') L.push(['Anmälan & datum (studera.nu)', 'https://www.studera.nu/hogskoleprov/'], ['Gamla prov att öva på', gq('studera.nu högskoleprovet gamla prov facit')]);
+    if (w.kind === 'syv') L.push(['Fråga en SYV gratis (FrågaSYV)', 'https://www.fragasyv.se/'], ['SYV' + (k ? inK : ' på komvux'), gq('studie- och yrkesvägledare komvux ' + k)]);
+    if (w.kind === 'apply') L.push(['antagning.se', 'https://www.antagning.se/'], ['Viktiga datum', 'https://www.antagning.se/se/info/sista-ansokningsdag']);
+    return L;
+  }
+  function workoutExtras(w) {
+    if (!w.kind) return '';
+    const L = linksFor(w);
+    let h = L.length ? '<div class="wlinks">' + L.map(l => '<a class="wlink" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>').join('') + '</div>' : '';
+    if (['read', 'fail', 'merit'].includes(w.kind)) h += '<button class="b where-btn" type="button" data-where="' + esc(w.id) + '" data-course="' + esc(w.course) + '" data-lang="' + esc(w.lang || '') + '">📍 Var kan jag läsa ' + esc(courseName(w.course, w.lang)) + '?</button><div class="where hidden" data-for="' + esc(w.id) + '"></div>';
+    return h;
+  }
+  // Kommun-kort och regelruta (visas i planen om det finns kurser att läsa)
+  function placeCardHTML() {
+    const p = place();
+    if (p) return '<div class="card place-card"><span class="pin">📍</span><div>Kurser och länkar visas för <b>' + esc(p.name) + '</b>' + (p.auto ? ' <span class="muted small">(från din position)</span>' : '') + '</div><button class="b" type="button" data-act="place-change">Byt kommun</button></div>';
+    return '<div class="card place-card ask"><span class="pin">📍</span><div><b>Hitta Komvux-kurser nära dig</b><div class="small muted">Välj kommun så letar vi upp kurserna i Skolverkets databas och visar var du kan söka.</div>' +
+      '<div class="row" style="margin-top:10px"><button class="b primary" type="button" data-act="geo">📍 Använd min position</button><select id="placeSel" aria-label="Välj kommun"><option value="">… eller välj kommun</option></select></div>' +
+      '<div class="small muted" style="margin-top:6px">Positionen avrundas till ungefär 1 km och skickas till OpenStreetMap för att ta reda på kommunen. Bara kommunnamnet sparas.</div><div class="place-msg small"></div></div></div>';
+  }
+  const rulesHTML = () => '<details class="card rules"><summary>ℹ️ <b>Så funkar Komvux</b> – vem får läsa vad?</summary><ul>' +
+    '<li><b>Vem:</b> du kan börja på gymnasial Komvux från och med andra halvåret det år du fyller 20 – tidigare om du redan har gått klart gymnasiet. Komvux är avgiftsfritt.</li>' +
+    '<li><b>Rätt att läsa:</b> du har rätt att läsa det som krävs för <b>grundläggande</b> och <b>särskild behörighet</b> till högskolan (skollagen 20 kap.).</li>' +
+    '<li><b>Redan godkänd (A–E)?</b> Då får du normalt <b>inte</b> läsa om kursen för att höja betyget. Gör en <b>prövning</b> i stället – högst 500 kr och i vilken kommun som helst.</li>' +
+    '<li><b>Fått F?</b> Då får du läsa om kursen, eller göra en prövning.</li>' +
+    '<li><b>Meritkurser</b> som inte krävs för behörighet ger ingen lagstadgad rätt till plats – men kommunen kan anta dig. Sök ändå!</li>' +
+    '<li><b>Nya namn:</b> sedan 1 juli 2025 heter kurserna <i>nivåer</i> på Komvux, t.ex. <i>Matematik nivå 2c</i> = Matematik 2c, <i>Matematik – fortsättning nivå 2</i> = Matematik 4 och <i>Fysik nivå 1b</i> = Fysik 1a.</li>' +
+    '</ul><p class="small muted">Reglerna kan tolkas lite olika mellan kommuner – fråga Komvux eller en studie- och yrkesvägledare i din kommun. Källor: <a href="https://www.skolverket.se/styrning-och-ansvar/anordna-utbildning/anordna-utbildning-inom-komvux/organisera-och-genomfora-bedomning-av-behorighet-inom-komvux/bedomning-av-behorighet-inom-komvux-pa-gymnasial-niva" target="_blank" rel="noopener">Skolverket</a>, <a href="https://vuxenutbildning.stockholm/gymnasial-komvux/jag-vill-hoja-mina-betyg-gar-det/" target="_blank" rel="noopener">Stockholms stad</a>.</p></details>';
+  async function fillPlaceSel() {
+    const sel = document.getElementById('placeSel'); if (!sel || sel.options.length > 1) return;
+    try { (await kommuner()).forEach(k => sel.add(new Option(k.name, k.code))); }
+    catch (e) { sel.options[0].textContent = 'Kunde inte hämta kommunlistan'; }
+  }
+  async function setPlaceByName(raw, auto) {
+    const list = await kommuner();
+    const norm = s => String(s || '').toLowerCase().replace(/\s+(kommun|stad|municipality)$/, '').trim();
+    const n = norm(raw);
+    const hit = list.find(k => k.name.toLowerCase() === n) || list.find(k => k.name.toLowerCase() + 's' === n) || list.find(k => n.startsWith(k.name.toLowerCase()));
+    if (!hit) return false;
+    S.place = { code: hit.code, name: hit.name, auto: !!auto }; save(); return true;
+  }
+  function geoLocate(btn) {
+    const msg = btn.closest('.place-card').querySelector('.place-msg');
+    if (!navigator.geolocation) { msg.textContent = 'Din webbläsare kan inte dela position – välj kommun i listan.'; return; }
+    btn.disabled = true; msg.textContent = 'Letar efter din position …';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      try {
+        const lat = pos.coords.latitude.toFixed(2), lon = pos.coords.longitude.toFixed(2);
+        const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=sv&lat=' + lat + '&lon=' + lon);
+        const j = await r.json(); const a = j.address || {};
+        const ok = await setPlaceByName(a.municipality || a.city || a.town || a.village || '', true);
+        if (!ok) { msg.textContent = 'Hittade ingen svensk kommun för din position – välj i listan.'; btn.disabled = false; return; }
+        rerenderPlanKeepScroll();
+        toast('<span class="ti">📍</span><div><b>' + esc(S.place.name) + '</b><span>Nu visar vi kurser nära dig</span></div>', 'good');
+      } catch (e) { msg.textContent = 'Kunde inte slå upp kommunen just nu – välj i listan.'; btn.disabled = false; }
+    }, () => { msg.textContent = 'Du delade inte positionen – välj kommun i listan i stället.'; btn.disabled = false; }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+  }
+  function rerenderPlanKeepScroll() { const y = window.scrollY; renderPlan(); window.scrollTo({ top: y }); }
+  // Sedan 1 juli 2025 (Gy25) heter kurserna "nivåer" på Komvux. Källa: Stockholms stad, "Motsvarande nivåer i nya läroplanen GY25".
+  // Första namnet är det nya (används som sökord), övriga är gamla namn som också godtas.
+  const NIVA = {
+    Ma1a: ['matematik nivå 1a'], Ma1b: ['matematik nivå 1b'], Ma1c: ['matematik nivå 1c'],
+    Ma2a: ['matematik nivå 2a'], Ma2b: ['matematik nivå 2b'], Ma2c: ['matematik nivå 2c'],
+    Ma3b: ['matematik fortsättning nivå 1b'], Ma3c: ['matematik fortsättning nivå 1c'],
+    Ma4: ['matematik fortsättning nivå 2'], Ma5: ['matematik fördjupning nivå 1'],
+    En5: ['engelska nivå 1'], En6: ['engelska nivå 2'], En7: ['engelska nivå 3'],
+    Sv1: ['svenska nivå 1'], Sv2: ['svenska nivå 2'], Sv3: ['svenska nivå 3'],
+    Sva1: ['svenska som andraspråk nivå 1'], Sva2: ['svenska som andraspråk nivå 2'], Sva3: ['svenska som andraspråk nivå 3'],
+    Fy1a: ['fysik nivå 1b'], Fy1b1: ['fysik nivå 1a1'], Fy1b2: ['fysik nivå 1a2'], Fy2: ['fysik nivå 2'],
+    Ke1: ['kemi nivå 1'], Ke2: ['kemi nivå 2'], Bi1: ['biologi nivå 1'], Bi2: ['biologi nivå 2']
+  };
+  const normT = s => ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9åäö]+/g, ' ').trim() + ' ';
+  function aliasesFor(id, lang) {
+    const c = M.COURSE[id] || {}; const old = normT(courseName(id, lang)).trim();
+    if (c.ml) {
+      const l = normT(lang).trim(), n = c.ml - 2; // ML3 = fortsättning nivå 1
+      return l ? [l + ' fortsättning nivå ' + n, 'moderna språk fortsättning nivå ' + n + ' ' + l, old] : [old];
+    }
+    const a = (NIVA[id] || []).slice();
+    const m = old.match(/^(.*) (\d\w*)$/); // generellt: "historia 1b" → "historia nivå 1b"
+    if (!a.length && m) a.push(m[1] + ' nivå ' + m[2]);
+    a.push(old);
+    return a;
+  }
+  // Matchar en Komvux-titel, t.ex. "Matematik - fortsättning, Nivå 1c" ↔ Ma3c, "Engelska Nivå 3 (Engelska 7)" ↔ En7
+  function titleMatches(title, al) {
+    const t = normT(title);
+    if (/andraspråk/.test(t) && !al.some(a => /andraspråk/.test(a))) return false;
+    return al.some(a => t.includes(' ' + a + ' '));
+  }
+  const dateSv = d => { try { return new Date(d).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } };
+  async function findCourses(course, lang) {
+    const p = place(); if (!p) return { tier: null, list: [] };
+    const al = aliasesFor(course, lang);
+    // Sökningen är relevanssorterad och ger max 200 träffar – sök på det nya namnet och filtrera sedan exakt.
+    const q = '&searchTerm=' + encodeURIComponent(al[0]) + '&size=200';
+    const today = new Date().toISOString().slice(0, 10);
+    const clean = b => {
+      const seen = new Set();
+      return ((b._embedded || {}).listedAdultEducationEvents || []).filter(x => titleMatches(x.titleSv, al))
+        .filter(x => { const k = x.providerName + '|' + x.semesterStartFrom + '|' + x.distance + '|' + x.paceOfStudy; if (seen.has(k)) return false; seen.add(k); return true; })
+        .sort((a, b) => (a.semesterStartFrom < today) - (b.semesterStartFrom < today) || String(a.semesterStartFrom).localeCompare(String(b.semesterStartFrom)));
+    };
+    let list = clean(await peGet('/adult-education-events?typeOfSchool=vuxgy&geographicalAreaCode=' + p.code + q));
+    if (list.length) return { tier: 'kommun', list };
+    const lan = LAN[p.code.slice(0, 2)];
+    if (lan) { list = clean(await peGet('/adult-education-events?typeOfSchool=vuxgy&county=' + encodeURIComponent(lan) + q)); if (list.length) return { tier: 'lan', lan, list }; }
+    return { tier: 'none', list: [] };
+  }
+  async function eventLink(id) {
+    try { const d = await peGet('/adult-education-events/' + encodeURIComponent(id)); return (d.contactInfo && d.contactInfo.web) || null; } catch (e) { return null; }
+  }
+  async function loadWhere(box, course, lang) {
+    const p = place();
+    if (!p) { box.innerHTML = '<p class="small">Välj din kommun ovanför stegen (📍) så letar vi upp kurserna.</p>'; return; }
+    const nm = courseName(course, lang);
+    box.innerHTML = '<p class="small muted">Söker efter ' + esc(nm) + ' i Skolverkets databas …</p>';
+    try {
+      const r = await findCourses(course, lang);
+      const fall = '<p class="small">Hittar du inte kursen? Alla kommuner finns inte i Skolverkets databas än. <a href="' + esc(gq('komvux ' + p.name + ' ' + nm)) + '" target="_blank" rel="noopener">Sök på Komvux ' + esc(p.name) + ' ↗</a> · <a href="https://utbildningsguiden.skolverket.se/" target="_blank" rel="noopener">Utbildningsguiden ↗</a></p>';
+      if (!r.list.length) { box.innerHTML = '<p class="small"><b>Inga kurstillfällen för ' + esc(nm) + ' i ' + esc(p.name) + ' eller ' + esc(LAN[p.code.slice(0, 2)] || 'länet') + '</b> i Skolverkets databas just nu.</p>' + fall; return; }
+      const top = r.list.slice(0, 4);
+      const links = await Promise.all(top.map(x => eventLink(x.educationEventId)));
+      const head = r.tier === 'kommun' ? 'I ' + esc(p.name) : 'Närmast: i ' + esc(r.lan) + ' <span class="muted">(inget i ' + esc(p.name) + ')</span>';
+      box.innerHTML = '<div class="wh-h">' + head + ' · ' + r.list.length + ' tillfälle' + (r.list.length === 1 ? '' : 'n') + '</div>' +
+        top.map((x, i) => '<a class="wh-item" href="' + esc(links[i] || gq('komvux ' + x.municipality + ' ' + nm)) + '" target="_blank" rel="noopener"><div><b>' + esc(x.titleSv) + '</b>' +
+          '<span>' + esc(x.providerName || '') + (x.municipality && r.tier !== 'kommun' ? ' · ' + esc(x.municipality) : '') + ' · start ' + esc(dateSv(x.semesterStartFrom)) + (x.paceOfStudy ? ' · ' + Math.round(Number(x.paceOfStudy)) + ' %' : '') + '</span>' +
+          '<span class="wh-tags">' + (x.distance ? '<i class="tag time">Distans</i>' : '<i class="tag">På plats</i>') + (x.lastApplicationDate ? '<i class="tag hot">Sök senast ' + esc(dateSv(x.lastApplicationDate)) + '</i>' : '') + '</span></div><span class="go">' + (links[i] ? 'Ansök' : 'Sök') + ' ↗</span></a>').join('') +
+        (r.tier === 'lan' ? '<p class="small muted">Kurser i en annan kommun kräver oftast att din hemkommun godkänner det – fråga Komvux ' + esc(p.name) + '.</p>' : '') + fall;
+    } catch (e) {
+      box.innerHTML = '<p class="small">Kunde inte nå Skolverkets databas just nu. <a href="' + esc(gq('komvux ' + p.name + ' ' + nm)) + '" target="_blank" rel="noopener">Sök på Komvux ' + esc(p.name) + ' ↗</a></p>';
+    }
+  }
+  $('#planView').addEventListener('click', e => {
+    const wb = e.target.closest('[data-where]');
+    if (wb) {
+      const box = $('#planView').querySelector('.where[data-for="' + (window.CSS && CSS.escape ? CSS.escape(wb.dataset.where) : wb.dataset.where) + '"]');
+      if (!box) return;
+      const open = box.classList.toggle('hidden') === false;
+      wb.setAttribute('aria-expanded', String(open));
+      if (open) loadWhere(box, wb.dataset.course, wb.dataset.lang);
+      return;
+    }
+    const a = e.target.closest('[data-act]');
+    if (a && a.dataset.act === 'geo') geoLocate(a);
+    if (a && a.dataset.act === 'place-change') { S.place = null; save(); rerenderPlanKeepScroll(); }
+  });
+  $('#planView').addEventListener('change', async e => {
+    if (e.target.id !== 'placeSel' || !e.target.value) return;
+    const k = (await kommuner()).find(x => x.code === e.target.value); if (!k) return;
+    S.place = { code: k.code, name: k.name, auto: false }; save(); rerenderPlanKeepScroll();
+  });
 
   // ---------- Flik: Min plan ----------
   function renderPlan() {
@@ -1021,9 +1218,9 @@
     const ringMv = target === null ? 0 : target === 0 ? (eligible ? 100 : 0) : Math.round(100 * Math.min(1, (mvRef || 0) / target));
     // Pass
     const extra = [];
-    if (hpCut && !hpCut.all) extra.push({ id: 'hp', em: '✍️', title: 'Skriv högskoleprovet – sikta på ' + fmt(hpCut.value), text: (hp !== null ? (hpOk ? 'Du har ' + fmt(hp) + ' – det räckte förra året! 🎉' : 'Du har ' + fmt(hp) + ' – ' + fmt(hpCut.value - hp) + ' kvar.') : 'En egen chans parallellt med betygen. Provet går på våren och hösten – anmälan på studera.nu.') + (eligible ? '' : ' Obs! Provet ger inte behörighet.'), tags: [['', 'Urvalsgrupp HP']] });
-    extra.push({ id: 'syv', em: '💬', title: 'Prata med en studie- och yrkesvägledare', text: 'På din skola eller på Komvux – de hjälper dig att lägga upp kurserna.', tags: [['time', '30 min']] });
-    extra.push({ id: 'apply', em: '📨', title: 'Sök på antagning.se', text: 'Sista dag brukar vara <b>15 april</b> (hösttermin) och <b>15 oktober</b> (vårtermin). Lägg ' + esc(p.namn) + ' högst och reservalternativ under.', tags: [['hot', 'Missa inte!']] });
+    if (hpCut && !hpCut.all) extra.push({ id: 'hp', kind: 'hp', em: '✍️', title: 'Skriv högskoleprovet – sikta på ' + fmt(hpCut.value), text: (hp !== null ? (hpOk ? 'Du har ' + fmt(hp) + ' – det räckte förra året! 🎉' : 'Du har ' + fmt(hp) + ' – ' + fmt(hpCut.value - hp) + ' kvar.') : 'En egen chans parallellt med betygen. Provet går på våren och hösten – anmälan på studera.nu.') + (eligible ? '' : ' Obs! Provet ger inte behörighet.'), tags: [['', 'Urvalsgrupp HP']] });
+    extra.push({ id: 'syv', kind: 'syv', em: '💬', title: 'Prata med en studie- och yrkesvägledare', text: 'På din skola eller på Komvux – de hjälper dig att lägga upp kurserna.', tags: [['time', '30 min']] });
+    extra.push({ id: 'apply', kind: 'apply', em: '📨', title: 'Sök på antagning.se', text: 'Sista dag brukar vara <b>15 april</b> (hösttermin) och <b>15 oktober</b> (vårtermin). Lägg ' + esc(p.namn) + ' högst och reservalternativ under.', tags: [['hot', 'Missa inte!']] });
     const route = W.grade.length ? 'grade' : 'merit';
     const counted = [...W.beh, ...(gap > 0 ? (route === 'grade' ? W.grade : W.merit) : []), ...extra];
     // Två steg är redan gjorda (mål + betyg) – de räknas in, så att planen aldrig börjar på noll.
@@ -1070,6 +1267,9 @@
         '<div class="scale" style="left:0">10,00</div><div class="scale" style="right:0">22,50</div></div></div>';
     }
 
+    // Kommun för kurssök + regler (bara om planen innehåller kurser att läsa eller höja)
+    if (W.beh.length || W.grade.length || W.merit.length || W.noExam) h += placeCardHTML() + rulesHTML();
+
     // Träningsprogram
     if (W.noExam) h += secH('🧱', 'linear-gradient(135deg,var(--pink),var(--orange))', 'Steg 1 · Gymnasieexamen', 'Grunden för allt') +
       '<div class="workout"><div class="em">🎓</div><div><div class="wt">Skaffa grundläggande behörighet</div><div class="wd">Läs in det som fattas på Komvux eller gå en allmän kurs på folkhögskola (då söker du i urvalsgrupp BF).</div></div><span></span></div>';
@@ -1112,6 +1312,7 @@
       '<p class="small muted" style="margin-top:14px">Gränserna är från ' + esc(p.termin || 'förra året') + ' och ändras varje år. Behörighetskraven är typiska – kontrollera alltid på <a href="https://www.antagning.se/" target="_blank" rel="noopener">antagning.se</a>.</p>';
 
     v.innerHTML = h;
+    fillPlaceSel();
     const anim = planAnim && !reduceMotion(); planAnim = false;
     if (anim) v.classList.add('enter'); else v.classList.remove('enter');
     requestAnimationFrame(() => requestAnimationFrame(() => {

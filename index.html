@@ -569,6 +569,42 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   @media (max-width: 760px) { .toasts { bottom: 14px; } .toast { font-size: .88rem; padding: 11px 14px; } }
 
+  /* =====================================================================
+     KOMVUX: länkar, kommun och kurser nära dig
+     ===================================================================== */
+  .wlinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .wlink { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; font-weight: 700; text-decoration: none; color: var(--sky);
+    background: rgba(39,211,255,.08); border: 1px solid rgba(39,211,255,.25); border-radius: 999px; padding: 4px 10px; transition: background .15s, border-color .15s, transform .15s; }
+  .wlink:hover { background: rgba(39,211,255,.16); border-color: var(--sky); transform: translateY(-1px); }
+  .where-btn { margin-top: 8px; font-size: .85rem; padding: 6px 12px; border-color: rgba(255,61,139,.4); }
+  .where-btn[aria-expanded="true"] { background: rgba(255,61,139,.12); border-color: var(--pink); }
+  .where { margin-top: 10px; padding: 12px; border-radius: 14px; background: #0f0b22; border: 1px solid var(--line); animation: fadeUp .35s ease both; }
+  .where p { margin: 6px 0 0; }
+  .wh-h { font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .wh-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-decoration: none; color: var(--ink);
+    padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); transition: border-color .15s, transform .15s; }
+  .wh-item:hover { border-color: var(--teal); transform: translateX(3px); }
+  .wh-item > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .wh-item b { font-size: .9rem; overflow-wrap: anywhere; }
+  .wh-item span { font-size: .8rem; color: var(--muted); }
+  .wh-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wh-tags i { font-style: normal; }
+  .wh-item .go { flex: 0 0 auto; font-weight: 800; font-size: .82rem; color: #08281e; background: var(--teal); border-radius: 999px; padding: 6px 12px; }
+  .place-card { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-color: rgba(39,211,255,.3);
+    background: linear-gradient(90deg, rgba(39,211,255,.08), transparent 60%), var(--card); }
+  .place-card > div { flex: 1 1 240px; }
+  .place-card .pin { font-size: 1.6rem; filter: drop-shadow(0 0 10px rgba(255,61,139,.5)); }
+  .place-card.ask { align-items: flex-start; }
+  .place-card select { flex: 1 1 180px; min-width: 0; }
+  .place-msg { margin-top: 6px; color: var(--near); font-weight: 700; }
+  .rules > summary { cursor: pointer; list-style: none; }
+  .rules > summary::-webkit-details-marker { display: none; }
+  .rules > summary::after { content: '▾'; float: right; color: var(--muted); transition: transform .2s; }
+  .rules[open] > summary::after { transform: rotate(180deg); }
+  .rules ul { margin: 12px 0 6px 18px; padding: 0; }
+  .rules li { margin: 6px 0; font-size: .92rem; }
+  @media (max-width: 760px) { .wh-item { flex-direction: column; align-items: stretch; } .wh-item .go { align-self: flex-start; } }
+
   /* Stora skärmar: lite luftigare */
   @media (min-width: 1400px) {
     header, main, footer { max-width: 1240px; }
@@ -865,16 +901,16 @@
   Allt du skriver sparas bara i din egen webbläsare.
 </footer>
 
-<script src="engine.js?v=18"></script>
-<script src="data.js?v=18"></script>
-<script src="data-uhr.js?v=18"></script>
-<script src="search.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="engine.js?v=20"></script>
+<script src="data.js?v=20"></script>
+<script src="data-uhr.js?v=20"></script>
+<script src="search.js?v=20"></script>
+<script src="app.js?v=20"></script>
 
 <!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
 <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
-<script src="config.js?v=18"></script>
+<script src="config.js?v=20"></script>
 <script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
-<script src="account.js?v=18"></script>
+<script src="account.js?v=20"></script>
 </body>
 </html>
