@@ -235,11 +235,46 @@
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .2; } }
   .pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* ---------- Konto / inloggning ---------- */
+  .account-btn { position: absolute; right: 20px; top: 22px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+    background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 5px 14px 5px 5px; cursor: pointer; font: inherit; color: var(--ink); box-shadow: var(--shadow); transition: transform .12s, border-color .12s; z-index: 6; }
+  .account-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .account-btn .av { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; background: linear-gradient(135deg, var(--accent), var(--pink)); }
+  .account-btn .nm { font-weight: 800; font-size: .9rem; line-height: 1.1; }
+  .account-btn .st { font-size: .72rem; color: var(--muted); line-height: 1.1; }
+  @media (max-width: 640px) { .account-btn { position: static; margin: 0 0 10px auto; display: grid; width: max-content; } }
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(20, 10, 50, .45); backdrop-filter: blur(4px); }
+  .modal-box { position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card); border-radius: 24px; padding: 26px 24px 18px; box-shadow: 0 20px 60px rgba(30, 10, 80, .35); animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+  .modal-box.busy { opacity: .7; pointer-events: none; }
+  .modal-box h2 { text-align: center; font-size: 1.35rem; margin: 4px 0 8px; }
+  .modal-box > p { text-align: center; }
+  .auth-hero { text-align: center; font-size: 2.4rem; }
+  .auth-x { position: absolute; right: 12px; top: 10px; border: 0; background: var(--accent-soft); color: var(--ink); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font: inherit; }
+  .auth-f { margin: 10px 0; color: var(--ink); font-weight: 700; }
+  .auth-f input { width: 100%; padding: 10px 12px; font-size: 1rem; }
+  .code-in { letter-spacing: .5em; text-align: center; font-size: 1.5rem !important; font-weight: 800; font-variant-numeric: tabular-nums; }
+  button.wide { width: 100%; padding: 11px; font-size: 1rem; margin-top: 6px; }
+  button.google { width: 100%; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px; background: var(--card); color: var(--ink); border: 2px solid var(--line); font-size: .98rem; margin-top: 8px; }
+  .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; margin: 14px 0 2px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .auth-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: .88rem; }
+  .auth-msg { min-height: 1.2em; margin: 10px 0 0; font-size: .88rem; text-align: center; font-weight: 700; }
+  .auth-msg.bad { color: var(--out); } .auth-msg.good { color: var(--in); } .auth-msg.warn { color: var(--near); }
+  .steps3 { display: flex; justify-content: center; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
+  .steps3 span { font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--muted); }
+  .steps3 span.on { background: linear-gradient(135deg, var(--accent), var(--pink)); color: #fff; }
+  .steps3 span.done { background: var(--in-soft); color: var(--in); }
+  .pw-meter { height: 6px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: -4px 0 4px; }
+  .pw-meter i { display: block; height: 100%; width: 0; background: var(--out); transition: width .2s, background .2s; }
+  .pw-meter i[data-s="2"] { background: var(--near); } .pw-meter i[data-s="3"], .pw-meter i[data-s="4"] { background: var(--in); }
+  .merge-grid { display: grid; gap: 10px; margin-top: 10px; }
+  .merge-grid button { text-align: left; }
 </style>
 </head>
 <body>
 <header>
   <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <button id="accountBtn" class="account-btn" type="button"></button>
   <h1><span class="logo" aria-hidden="true">🎓</span> Vägen till högskolan</h1>
   <p class="sub">Välj din drömutbildning, fyll i dina betyg och få en egen plan – steg för steg.</p>
   <div class="banner" id="dataBanner"></div>
@@ -466,10 +501,16 @@
   Allt du skriver sparas bara i din egen webbläsare.
 </footer>
 
-<script src="engine.js?v=9"></script>
-<script src="data.js?v=9"></script>
-<script src="data-uhr.js?v=9"></script>
-<script src="search.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="engine.js?v=11"></script>
+<script src="data.js?v=11"></script>
+<script src="data-uhr.js?v=11"></script>
+<script src="search.js?v=11"></script>
+<script src="app.js?v=11"></script>
+
+<!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
+<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
+<script src="config.js?v=11"></script>
+<script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
+<script src="account.js?v=11"></script>
 </body>
 </html>

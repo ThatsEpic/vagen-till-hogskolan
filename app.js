@@ -67,9 +67,13 @@
   if (!S.goal || typeof S.goal !== 'object') S.goal = defaultState().goal;
   if (!S.goal.done || typeof S.goal.done !== 'object') S.goal.done = {};
   S.rows.forEach(r => { r.uid = uidSeq++; });
+  /** Det som sparas (och synkas till kontot): allt utom den stora programlistan. */
+  const exportState = () => { const o = Object.assign({}, S, { rows: S.rows.map(r => { const c = Object.assign({}, r); delete c.uid; return c; }) }); delete o.programs; return o; };
+  const saveHooks = [];
   const save = () => {
     evalCache.clear();
-    try { const o = Object.assign({}, S, { rows: S.rows.map(r => { const c = Object.assign({}, r); delete c.uid; return c; }) }); delete o.programs; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* privat läge */ }
+    try { localStorage.setItem(KEY, JSON.stringify(exportState())); } catch (e) { /* privat läge */ }
+    saveHooks.forEach(f => { try { f(); } catch (e) { /* */ } });
   };
 
   // ---------------- Hjälp: rader ----------------
@@ -1045,5 +1049,9 @@
   applyMode(); renderTokenChecks(); renderCourses(); renderResult(); renderBanner(); showTab(S.tab || 'betyg');
 
   // Exponera för test/felsökning
-  window.App = { state: () => S, evalProgram, classifyProgram, parseCSVPrograms, parseUHRText, parseKrav };
+  // Konto/synk (account.js): läsa och ersätta det sparade läget, och få veta när något sparas.
+  const hasUserData = () => S.rows.length > 0 || !!S.goal.key || !!S.goal.name || !!S.hp || S.userPrograms.length > 0 || !!S.direct.jt;
+  const importState = o => { localStorage.setItem(KEY, JSON.stringify(o || {})); location.reload(); };
+  const clearState = () => { localStorage.removeItem(KEY); location.reload(); };
+  window.App = { state: () => S, evalProgram, classifyProgram, parseCSVPrograms, parseUHRText, parseKrav, exportState, importState, clearState, hasUserData, onSave: f => saveHooks.push(f), firstName };
 })();
