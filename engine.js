@@ -8,8 +8,30 @@
   'use strict';
 
   // ---- Betygsvärden (faktabladet, steg 1) --------------------------------
-  const GRADE_VALUE = { A: 20, B: 17.5, C: 15, D: 12.5, E: 10, F: 0 };
-  const PASSED = g => ['A', 'B', 'C', 'D', 'E'].includes(g);
+  // A–F (Gy11, 2011–). IG–MVG (kursplaner 1994–2011): 0/10/15/20 enligt UHRFS 2013:1 11 §.
+  // 1–5 (äldre gymnasieskola): medelbetyget förs över till 0–20 med tabellen i bilaga 4 (UHRFS 2013:1, 16 §).
+  // Värdena för enskilda 1–5-betyg nedan är tabellens värden för medelbetyget 1, 2, 3, 4, 5 (bara för jämförelse/visning).
+  const GRADE_VALUE = { A: 20, B: 17.5, C: 15, D: 12.5, E: 10, F: 0, MVG: 20, VG: 15, G: 10, IG: 0, 5: 20, 4: 16.99, 3: 12.66, 2: 7.32, 1: 0.97 };
+  const GRADE_SYSTEMS = {
+    af: { label: 'A–F', desc: 'Gy11, från 2011', grades: ['A', 'B', 'C', 'D', 'E', 'F'] },
+    mvg: { label: 'IG–MVG', desc: 'Kursbetyg 1994–2011', grades: ['MVG', 'VG', 'G', 'IG'] },
+    siffer: { label: '1–5', desc: 'Sifferbetyg, före 1997', grades: ['5', '4', '3', '2', '1'] },
+  };
+  const PASSED = g => ['A', 'B', 'C', 'D', 'E', 'MVG', 'VG', 'G', '1', '2', '3', '4', '5'].includes(String(g));
+  const FAILED = g => g === 'F' || g === 'IG';
+  const isSiffer = g => /^[1-5]$/.test(String(g));
+  const systemOf = g => Object.keys(GRADE_SYSTEMS).find(k => GRADE_SYSTEMS[k].grades.includes(String(g))) || null;
+  // UHRFS 2013:1 bilaga 4: betygspoäng 1,00–5,00 (steg 0,01) → jämförelsetal, i hundradelar.
+  const SIFFER_TABLE = [97,104,111,118,125,132,138,145,152,159,165,172,179,186,192,199,206,212,219,226,232,239,246,252,259,265,272,279,285,292,298,305,311,318,324,331,337,344,350,357,363,370,376,383,389,395,402,408,415,421,427,434,440,446,453,459,465,471,478,484,490,496,503,509,515,521,528,534,540,546,552,558,564,571,577,583,589,595,601,607,613,619,625,631,637,643,649,655,661,667,673,679,685,691,697,703,709,714,720,726,732,738,744,749,755,761,767,773,778,784,790,796,801,807,813,818,824,830,836,841,847,852,858,864,869,875,880,886,892,897,903,908,914,919,925,930,936,941,947,952,958,963,969,974,979,985,990,995,1001,1006,1012,1017,1022,1028,1033,1038,1043,1049,1054,1059,1064,1070,1075,1080,1085,1091,1096,1101,1106,1111,1116,1121,1127,1132,1137,1142,1147,1152,1157,1162,1167,1172,1177,1182,1187,1192,1197,1202,1207,1212,1217,1222,1227,1232,1237,1242,1247,1251,1256,1261,1266,1271,1276,1280,1285,1290,1295,1300,1304,1309,1314,1319,1323,1328,1333,1337,1342,1347,1351,1356,1361,1365,1370,1375,1379,1384,1388,1393,1398,1402,1407,1411,1416,1420,1425,1429,1434,1438,1443,1447,1451,1456,1460,1465,1469,1474,1478,1482,1487,1491,1495,1500,1504,1508,1513,1517,1521,1525,1530,1534,1538,1542,1547,1551,1555,1559,1563,1568,1572,1576,1580,1584,1588,1592,1596,1601,1605,1609,1613,1617,1621,1625,1629,1633,1637,1641,1645,1649,1653,1657,1661,1665,1668,1672,1676,1680,1684,1688,1692,1696,1699,1703,1707,1711,1715,1718,1722,1726,1730,1734,1737,1741,1745,1748,1752,1756,1759,1763,1767,1770,1774,1778,1781,1785,1789,1792,1796,1799,1803,1806,1810,1813,1817,1820,1824,1827,1831,1834,1838,1841,1845,1848,1852,1855,1858,1862,1865,1868,1872,1875,1878,1882,1885,1888,1892,1895,1898,1902,1905,1908,1911,1914,1918,1921,1924,1927,1930,1934,1937,1940,1943,1946,1949,1952,1955,1959,1962,1965,1968,1971,1974,1977,1980,1983,1986,1989,1992,1995,1998,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000];
+  /** Medelbetyg på skalan 1–5 → jämförelsetal 0–20 (bilaga 4). */
+  const sifferToJt = avg => SIFFER_TABLE[Math.round((Math.min(5, Math.max(1, Number(avg) || 1)) - 1) * 100)] / 100;
+  /** Närmaste betyg i ett annat system (jämförs på siffervärdet; vid lika väljs det lägre). Ungefärlig omvandling. */
+  function convertGrade(g, toSys) {
+    const v = GRADE_VALUE[g]; const list = (GRADE_SYSTEMS[toSys] || {}).grades;
+    if (v === undefined || !list) return null;
+    if (list.includes(String(g))) return String(g);
+    return list.reduce((best, x) => { const d = Math.abs(GRADE_VALUE[x] - v), bd = Math.abs(GRADE_VALUE[best] - v); return d < bd - 1e-9 || (Math.abs(d - bd) < 1e-9 && GRADE_VALUE[x] < GRADE_VALUE[best]) ? x : best; });
+  }
 
   // ---- Kurskatalog (Gy11) ------------------------------------------------
   // p = gymnasiepoäng. math = matematiknivå (för meritpoäng/underliggande kurser).
@@ -141,7 +163,7 @@
    */
   function meritPoints(rows, excl) {
     const items = [];
-    const ok = r => PASSED(r.grade) && !excl.ids.has(r.id);
+    const ok = r => PASSED(r.grade) && !isSiffer(r.grade) && !excl.ids.has(r.id); // sifferbetyg ger inga meritpoäng
 
     // Matematik: Ma2, Ma3, Ma4 0,5 vardera; Ma5 1,0; varje specialisering 0,5. Max 1,5.
     let math = 0;
@@ -196,7 +218,7 @@
 
   /** Ger raden meritpoäng i princip (oavsett tak)? */
   function isMeritCandidate(r, excl) {
-    if (!PASSED(r.grade) || excl.ids.has(r.id)) return false;
+    if (!PASSED(r.grade) || isSiffer(r.grade) || excl.ids.has(r.id)) return false;
     const c = COURSE[r.id];
     if (!c) return false;
     if (r.id === 'En7') return true;
@@ -207,12 +229,16 @@
 
   // ---- Jämförelsetal -----------------------------------------------------
   function comparisonNumber(rows) {
-    let sum = 0, pts = 0;
+    let sum = 0, pts = 0, sS = 0, sP = 0;
     for (const r of rows) {
       const p = Number(r.p) || 0;
-      sum += (GRADE_VALUE[r.grade] || 0) * p; pts += p;
+      if (isSiffer(r.grade)) { sS += Number(r.grade) * p; sP += p; }
+      else { sum += (GRADE_VALUE[r.grade] || 0) * p; pts += p; }
     }
-    return { value: pts ? sum / pts : 0, sum, points: pts };
+    // Sifferbetyg (1–5): medelbetyget förs över till 0–20 med bilaga 4 och vägs sedan ihop med övriga betyg.
+    let siffer = null;
+    if (sP) { const avg = round2(sS / sP); siffer = { avg, jt: sifferToJt(avg), points: sP }; sum += siffer.jt * sP; pts += sP; }
+    return { value: pts ? sum / pts : 0, sum, points: pts, siffer };
   }
 
   /**
@@ -309,7 +335,7 @@
   }
 
   global.Merit = {
-    GRADE_VALUE, COURSES, COURSE, REQ, YRKES_GRUND, PASSED,
+    GRADE_VALUE, GRADE_SYSTEMS, SIFFER_TABLE, COURSES, COURSE, REQ, YRKES_GRUND, PASSED, FAILED, isSiffer, systemOf, sifferToJt, convertGrade,
     round2, checkReq, rowsFor, checkGrund, meritPoints, comparisonNumber,
     evaluate, parseCutoff, classify,
   };

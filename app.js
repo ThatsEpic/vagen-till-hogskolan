@@ -38,6 +38,7 @@
     userPrograms: [], kravEdits: {}, removedKods: [],
     filter: { q: '', cat: '', sort: 'status', status: '', nearB: 1.0, nearH: 0.1 }, tab: 'mal',
     goal: { name: '', key: '', kod: '', done: {}, celebrated: '' },
+    settings: { gradeSys: 'af' },
   });
   let S;
   try { S = Object.assign(defaultState(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = defaultState(); }
@@ -66,6 +67,8 @@
   if (!S.filter || typeof S.filter !== 'object') S.filter = defaultState().filter;
   if (!S.goal || typeof S.goal !== 'object') S.goal = defaultState().goal;
   if (!S.goal.done || typeof S.goal.done !== 'object') S.goal.done = {};
+  if (!S.settings || typeof S.settings !== 'object') S.settings = defaultState().settings;
+  if (!M.GRADE_SYSTEMS[S.settings.gradeSys]) S.settings.gradeSys = 'af';
   S.rows.forEach(r => { r.uid = uidSeq++; });
   /** Det som sparas (och synkas till kontot): allt utom den stora programlistan. */
   const exportState = () => { const o = Object.assign({}, S, { rows: S.rows.map(r => { const c = Object.assign({}, r); delete c.uid; return c; }) }); delete o.programs; return o; };
@@ -188,7 +191,12 @@
     ['Ekonomi & juridik', ['Fek1', 'Fek2', 'Entr', 'Prj', 'Affj', 'Mark']],
     ['Teknik, data & estetik', ['Tek1', 'Prog1', 'Prog2', 'Webb1', 'Dnt', 'Cad1', 'Kons1', 'Biot', 'Mil', 'Est', 'Bild', 'Mus']],
   ];
-  const gradeOpts = (sel, withEmpty, emptyText) => (withEmpty ? '<option value="">' + (emptyText || '–') + '</option>' : '') + ['A', 'B', 'C', 'D', 'E', 'F'].map(g => '<option' + (g === sel ? ' selected' : '') + '>' + g + '</option>').join('');
+  /** Betygsalternativ i det system användaren valt (ett betyg från ett annat system finns kvar som eget alternativ). */
+  const gradeOpts = (sel, withEmpty, emptyText) => {
+    const list = M.GRADE_SYSTEMS[S.settings.gradeSys].grades.slice();
+    if (sel && !list.includes(String(sel))) list.unshift(String(sel));
+    return (withEmpty ? '<option value="">' + (emptyText || '–') + '</option>' : '') + list.map(g => '<option' + (g === String(sel) ? ' selected' : '') + '>' + g + '</option>').join('');
+  };
   /** Gymnasiearbetet betygssätts bara Godkänt (E) eller Icke godkänt (F). */
   const gaOpts = sel => '<option value="">Betyg</option>' +
     '<option value="E"' + (sel === 'E' ? ' selected' : '') + '>Godkänt</option>' +
@@ -404,10 +412,13 @@
       // steg-för-steg
       const lines = ev.included.map(r => {
         const name = (r.name || (M.COURSE[r.id] || {}).name || r.id) + (r.lang ? ' (' + r.lang + ')' : '');
-        return (name.padEnd(34).slice(0, 34)) + ' ' + r.grade + '  ' + String(M.GRADE_VALUE[r.grade]).replace('.', ',').padStart(4) + ' × ' + String(r.p).padStart(3) + ' = ' + String(M.GRADE_VALUE[r.grade] * r.p).replace('.', ',').padStart(6);
+        if (M.isSiffer(r.grade)) return (name.padEnd(34).slice(0, 34)) + ' ' + r.grade.padEnd(3) + ' (1–5)  ' + r.grade + ' × ' + String(r.p).padStart(3) + ' = ' + String(Number(r.grade) * r.p).padStart(6);
+        return (name.padEnd(34).slice(0, 34)) + ' ' + String(r.grade).padEnd(3) + ' ' + String(M.GRADE_VALUE[r.grade]).replace('.', ',').padStart(4) + ' × ' + String(r.p).padStart(3) + ' = ' + String(M.GRADE_VALUE[r.grade] * r.p).replace('.', ',').padStart(6);
       });
       const skipped = rows.filter(r => !ev.included.includes(r));
+      const sf = ev.jt.siffer;
       steps = (lines.join('\n') || '(inga kurser med betyg)') +
+        (sf ? '\n\nSifferbetyg: medelbetyg ' + fmt(sf.avg) + ' (av 5) → ' + fmt(sf.jt) + ' på skalan 0–20 enligt UHR:s tabell (UHRFS 2013:1, bilaga 4).\nDet värdet räknas för de ' + sf.points + ' poängen med sifferbetyg. Sifferbetyg ger inga meritpoäng.' : '') +
         '\n' + '-'.repeat(66) + '\nSumma betygsvärden ' + fmt(ev.jt.sum, 1) + ' / ' + ev.jt.points + ' poäng = jämförelsetal ' + fmt(ev.jamforelsetal) +
         '\n\nMeritpoäng (utan programkrav):' + (ev.merit.items.length ? ev.merit.items.map(i => '\n  + ' + fmt(i.pts, 1) + '  ' + i.area + ': ' + i.text).join('') : ' inga') +
         (ev.merit.mathRaw > 1.5 ? '\n  (matematik begränsad till 1,5)' : '') + (ev.merit.mlRaw > 1.5 ? '\n  (moderna språk begränsade till 1,5)' : '') +
@@ -540,7 +551,7 @@
     const { uniq, prereqAdded } = withPrereqs(missCourses);
     const pts = uniq.reduce((s, id) => s + M.COURSE[id].p, 0);
     const weeks = Math.ceil(pts / 20);
-    const failed = gradedRows().filter(r => r.grade === 'F' && uniq.includes(r.id));
+    const failed = gradedRows().filter(r => M.FAILED(r.grade) && uniq.includes(r.id));
     const natSci = uniq.some(id => /^(Ma[3-5]|Fy|Ke|Bi)/.test(id));
     const many = uniq.length >= 3 || (e.grund && e.grund.noExam);
     const chain = [];
@@ -583,7 +594,7 @@
       }
       if (sugg.length) tips.push('<li><b>Meritkurser</b> på Komvux: ' + sugg.join(', ') + '. Du har ' + fmt(left, 1) + ' meritpoäng kvar till taket 2,5. Med nya kurser söker du i BII (och i BI med ditt gamla värde).</li>');
       // Höja betyg
-      const low = rows.filter(r => !r.utokad && ['D', 'E', 'F'].includes(r.grade) && !(M.COURSE[r.id] || {}).ga).sort((a, b) => b.p - a.p).slice(0, 3);
+      const low = rows.filter(r => !r.utokad && ['D', 'E', 'F', 'G', 'IG', '1', '2', '3'].includes(String(r.grade)) && !(M.COURSE[r.id] || {}).ga).sort((a, b) => b.p - a.p).slice(0, 3);
       if (low.length) {
         const tot = ev.jt.points || 1;
         const gain = low.reduce((s, r) => s + (17.5 - M.GRADE_VALUE[r.grade]) * r.p, 0) / tot;
@@ -918,7 +929,8 @@
 
   // ---------- Beräkningar för planen ----------
   const evalFor = (rows, p) => M.evaluate(rows, p.krav || [], { examType: S.examType, group: 'BII' });
-  const STEP_UP = { F: 'E', E: 'C', D: 'B', C: 'B', B: 'A' };
+  // Prövning ger i dag betyg A–F, även om du har äldre betyg (IG–MVG eller 1–5).
+  const STEP_UP = { F: 'E', E: 'C', D: 'B', C: 'B', B: 'A', IG: 'E', G: 'C', VG: 'B', 1: 'C', 2: 'C', 3: 'B', 4: 'A' };
   /** Bygg träningspassen (steg) för målprogrammet. */
   function buildWorkouts(p, e, target) {
     const out = { beh: [], grade: [], merit: [], hp: null, baseMv: null, gradeMv: null, meritMv: null };
@@ -927,9 +939,9 @@
     if (e.grund && !e.grund.ok && !e.grund.noExam) e.grund.missing.forEach(m => m.courses.forEach(id => miss.push(id)));
     (e.missing || []).forEach(m => (m.res.missing || []).forEach(id => miss.push(id)));
     const { uniq } = withPrereqs(miss);
-    const failed = id => gradedRows().some(r => r.id === id && r.grade === 'F');
+    const failed = id => gradedRows().some(r => r.id === id && M.FAILED(r.grade));
     out.beh = uniq.map(id => ({ id: 'beh-' + id, em: '🧱', kind: failed(id) ? 'fail' : 'read', course: id, lang: '', title: (failed(id) ? 'Läs om eller gör prövning i ' : 'Läs ') + M.COURSE[id].name,
-      text: failed(id) ? 'Du har F – då får du läsa om kursen på Komvux, eller göra en prövning (du pluggar själv och skriver prov på hela kursen).' : 'På Komvux – avgiftsfritt, ofta på distans. Du har rätt att läsa kurser som krävs för behörighet.', tags: [['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor heltid'], ['', M.COURSE[id].p + ' p']] }));
+      text: failed(id) ? 'Du har inte fått godkänt (F eller IG) – då får du läsa om kursen på Komvux, eller göra en prövning (du pluggar själv och skriver prov på hela kursen).' : 'På Komvux – avgiftsfritt, ofta på distans. Du har rätt att läsa kurser som krävs för behörighet.', tags: [['time', '≈ ' + Math.max(1, Math.ceil(M.COURSE[id].p / 20)) + ' veckor heltid'], ['', M.COURSE[id].p + ' p']] }));
     out.noExam = !!(e.grund && e.grund.noExam);
     if (e.direct) return out;
     // Utgångsläge: som om behörighetskurserna var klara med C
@@ -1371,6 +1383,94 @@
       document.body.appendChild(s); setTimeout(() => s.remove(), 4200);
     }
   }
+
+  // ---------------- Inställningar ----------------
+  const THEME_KEY = 'hogskolevagen-theme';
+  const getTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } };
+  function applyTheme() {
+    const t = getTheme();
+    const light = t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = light ? '#f6f3ff' : '#0b0819';
+  }
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (getTheme() === 'auto') applyTheme(); });
+  applyTheme();
+
+  const SYS = M.GRADE_SYSTEMS;
+  const sysName = k => SYS[k].label;
+  const valTxt = g => M.isSiffer(g) ? fmt(M.GRADE_VALUE[g]) : fmt(M.GRADE_VALUE[g], M.GRADE_VALUE[g] % 1 ? 1 : 0);
+  let cv = { from: 'af', g: 'C', avg: '' };
+  const setModal = $('#settingsModal'), setBox = $('#setBox');
+  const otherSysRows = () => S.rows.filter(r => r.grade && !(M.COURSE[r.id] || {}).ga && M.systemOf(r.grade) !== S.settings.gradeSys);
+
+  function convHTML() {
+    const others = Object.keys(SYS).filter(k => k !== cv.from);
+    return '<div class="cv-chips" role="group" aria-label="Välj betyg">' + SYS[cv.from].grades.map(g => '<button type="button" class="gchip" data-cv-g="' + g + '" aria-pressed="' + (g === cv.g) + '">' + g + '</button>').join('') + '</div>' +
+      '<div class="cv-out"><div class="cv-card from"><span>' + sysName(cv.from) + '</span><b>' + esc(cv.g) + '</b><i>värde ' + valTxt(cv.g) + '</i></div><div class="cv-arrow" aria-hidden="true">→</div>' +
+      others.map(k => { const r = M.convertGrade(cv.g, k); return '<div class="cv-card"><span>' + sysName(k) + '</span><b>≈ ' + esc(r) + '</b><i>värde ' + valTxt(r) + '</i></div>'; }).join('') + '</div>';
+  }
+  function convTable() {
+    const rows = SYS.af.grades.map(g => '<tr><td><b>' + g + '</b></td><td class="num">' + valTxt(g) + '</td><td>' + M.convertGrade(g, 'mvg') + '</td><td>' + M.convertGrade(g, 'siffer') + '</td></tr>').join('');
+    return '<table class="cv-table"><thead><tr><th>A–F</th><th class="num">Värde</th><th>≈ IG–MVG</th><th>≈ 1–5</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function avgOut(v) {
+    const n = parseFloat(String(v).replace(',', '.'));
+    if (isNaN(n) || n < 1 || n > 5) return '<span class="muted">Skriv ett medelbetyg mellan 1,00 och 5,00</span>';
+    const jt = M.sifferToJt(n);
+    const near = SYS.af.grades.reduce((b, x) => Math.abs(M.GRADE_VALUE[x] - jt) < Math.abs(M.GRADE_VALUE[b] - jt) ? x : b);
+    return 'Jämförelsetal <b class="cv-big">' + fmt(jt) + '</b> <span class="muted">av 20,00 – ungefär som ett snitt på ' + near + '</span>';
+  }
+  function renderSettings() {
+    const acc = window.Account, u = acc && acc.user && acc.user();
+    const accHTML = !acc || !acc.isConfigured() ? '<p class="small muted">Inloggning är inte aktiverad på den här sidan. Allt sparas i din webbläsare.</p>'
+      : u ? '<div class="set-acc"><span class="av">' + esc(((u.email || '?')[0] || '?').toUpperCase()) + '</span><div><b>' + esc(u.email || 'Inloggad') + '</b><span class="small muted">Dina betyg och din plan sparas på kontot.</span></div></div><div class="row"><button class="b" type="button" data-set="account">Hantera konto</button></div>'
+      : '<p class="small">Du är inte inloggad. Logga in så sparas dina betyg och din plan på ditt konto – och följer med till mobilen.</p><div class="row"><button class="b primary" type="button" data-set="account">Logga in / skapa konto</button></div>';
+    const n = otherSysRows().length, cur = S.settings.gradeSys;
+    const th = getTheme();
+    setBox.innerHTML = '<button class="set-x" type="button" data-set="close" aria-label="Stäng">✕</button><h2 id="setTitle">Inställningar</h2>' +
+      '<section class="set-sec"><h3>👤 Konto</h3>' + accHTML +
+        '<div class="row set-data"><button class="b" type="button" data-set="export">⬇️ Ladda ner mina data</button><button class="b danger" type="button" data-set="wipe">🗑️ Radera data på den här enheten</button></div><div class="set-msg small" id="setWipe"></div></section>' +
+      '<section class="set-sec"><h3>🅰️ Mitt betygssystem</h3><p class="small muted">Välj vilket system dina gymnasiebetyg är i. Betygslistan under <i>Mina betyg</i> visar då rätt betyg.</p>' +
+        '<div class="seg3" role="radiogroup" aria-label="Betygssystem">' + Object.keys(SYS).map(k => '<button type="button" role="radio" aria-checked="' + (k === cur) + '" data-sys="' + k + '"><b>' + SYS[k].label + '</b><span>' + SYS[k].desc + '</span></button>').join('') + '</div>' +
+        (n ? '<div class="set-note"><span>Du har <b>' + n + '</b> betyg i ett annat system. Vill du omvandla dem till ' + sysName(cur) + '? <span class="muted">(ungefärligt)</span></span><button class="b primary" type="button" data-set="convert">Omvandla</button></div>' : '') +
+        (cur === 'siffer' ? '<p class="small muted">Med sifferbetyg räknas medelbetyget om till skalan 0–20 med UHR:s tabell. Sifferbetyg ger inga meritpoäng.</p>' : cur === 'mvg' ? '<p class="small muted">IG = 0, G = 10, VG = 15, MVG = 20 – samma skala som A–F, så meritvärdet räknas exakt.</p>' : '') + '</section>' +
+      '<section class="set-sec"><h3>🔄 Betygskonverterare</h3><div class="seg3 small-seg" role="radiogroup" aria-label="Konvertera från">' + Object.keys(SYS).map(k => '<button type="button" role="radio" aria-checked="' + (k === cv.from) + '" data-cv-from="' + k + '"><b>Från ' + SYS[k].label + '</b></button>').join('') + '</div>' +
+        '<div id="cvBox">' + convHTML() + '</div>' +
+        '<label class="f cv-avg">Medelbetyg i 1–5-systemet<input id="cvAvg" type="text" inputmode="decimal" placeholder="t.ex. 3,8" value="' + esc(cv.avg) + '"></label><div class="cv-avg-out" id="cvAvgOut" aria-live="polite">' + avgOut(cv.avg) + '</div>' +
+        '<details class="cv-more"><summary class="link">Visa hela tabellen och hur det räknas</summary>' + convTable() +
+        '<p class="small muted">Värdena är de UHR använder vid antagning: A 20 · B 17,5 · C 15 · D 12,5 · E 10 · F 0, och IG 0 · G 10 · VG 15 · MVG 20. Ett <b>medelbetyg</b> i 1–5 förs över med UHR:s officiella tabell (UHRFS 2013:1, bilaga 4), t.ex. 3,00 → 12,66 och 4,00 → 16,99. ' +
+        'Att översätta <i>ett enskilt</i> betyg mellan systemen är bara ungefärligt – systemen mäter olika saker (1–5 var relativa betyg).</p></details></section>' +
+      '<section class="set-sec"><h3>🎨 Tema</h3><div class="seg3" role="radiogroup" aria-label="Tema">' +
+        [['dark', '🌙', 'Mörkt'], ['light', '☀️', 'Ljust'], ['auto', '🖥️', 'Som enheten']].map(([k, i, l]) => '<button type="button" role="radio" aria-checked="' + (k === th) + '" data-theme-set="' + k + '"><b>' + i + ' ' + l + '</b></button>').join('') + '</div></section>';
+  }
+  function openSettings() { renderSettings(); setModal.classList.remove('hidden'); setTimeout(() => { const f = setBox.querySelector('[aria-checked="true"]'); if (f) f.focus(); }, 30); }
+  function closeSettings() { setModal.classList.add('hidden'); const b = $('#settingsBtn'); if (b) b.focus(); }
+  function refreshAll() { evalCache.clear(); save(); renderCourses(); renderResult(); showTab(S.tab || 'betyg'); }
+  $('#settingsBtn').addEventListener('click', openSettings);
+  document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openSettings(); });
+  setModal.addEventListener('click', e => {
+    if (e.target === setModal) return closeSettings();
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.set === 'close') closeSettings();
+    else if (t.dataset.set === 'account') { closeSettings(); window.Account.open(); }
+    else if (t.dataset.set === 'export') {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportState(), null, 2)], { type: 'application/json' }));
+      a.download = 'vagen-till-hogskolan.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } else if (t.dataset.set === 'wipe') {
+      const m = $('#setWipe');
+      m.innerHTML = 'Det här tar bort betyg, mål och plan från den här webbläsaren. ' + (window.Account && window.Account.user && window.Account.user() ? 'Det som finns sparat på ditt konto finns kvar. ' : '') + '<button class="b danger" type="button" data-set="wipe-yes">Ja, radera</button> <button class="b" type="button" data-set="wipe-no">Avbryt</button>';
+    } else if (t.dataset.set === 'wipe-yes') clearState();
+    else if (t.dataset.set === 'wipe-no') $('#setWipe').innerHTML = '';
+    else if (t.dataset.sys) { S.settings.gradeSys = t.dataset.sys; refreshAll(); renderSettings(); toast('<span class="ti">🅰️</span><div><b>Betygssystem: ' + sysName(t.dataset.sys) + '</b><span>' + SYS[t.dataset.sys].desc + '</span></div>', 'good'); }
+    else if (t.dataset.set === 'convert') {
+      const rows = otherSysRows(); rows.forEach(r => { r.grade = M.convertGrade(r.grade, S.settings.gradeSys) || r.grade; });
+      refreshAll(); renderSettings(); toast('<span class="ti">🔄</span><div><b>' + rows.length + ' betyg omvandlade</b><span>Kolla gärna att de stämmer med ditt betygsdokument</span></div>', 'good');
+    } else if (t.dataset.cvFrom) { cv.from = t.dataset.cvFrom; cv.g = M.convertGrade(cv.g, cv.from); renderSettings(); setBox.querySelector('[data-cv-from="' + cv.from + '"]').focus(); }
+    else if (t.dataset.cvG) { cv.g = t.dataset.cvG; $('#cvBox').innerHTML = convHTML(); setBox.querySelector('[data-cv-g="' + cv.g + '"]').focus(); }
+    else if (t.dataset.themeSet) { try { localStorage.setItem(THEME_KEY, t.dataset.themeSet); } catch (e) { /* */ } applyTheme(); renderSettings(); setBox.querySelector('[data-theme-set="' + t.dataset.themeSet + '"]').focus(); }
+  });
+  setModal.addEventListener('input', e => { if (e.target.id === 'cvAvg') { cv.avg = e.target.value; $('#cvAvgOut').innerHTML = avgOut(cv.avg); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !setModal.classList.contains('hidden')) closeSettings(); });
 
   // ---------------- Start ----------------
   applyMode(); renderTokenChecks(); renderCourses(); renderResult(); renderBanner(); showTab(S.tab || 'betyg');
