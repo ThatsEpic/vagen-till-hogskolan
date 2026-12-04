@@ -199,7 +199,7 @@
     try { await fn(); } catch (err) { msg(errText(err), 'bad'); } finally { busy = false; box.classList.remove('busy'); }
   }
   async function sendCode() {
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: purpose === 'signup' } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: purpose === 'signup', emailRedirectTo: location.origin + location.pathname } });
     if (error) throw error;
     resendAt = Date.now() + 60 * 1000;
   }
