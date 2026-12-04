@@ -92,8 +92,82 @@
     if (t === 'chanser') renderPrograms();
     if (t === 'statistik') renderStats();
     if (t === 'mal') renderGoal();
-    if (t === 'plan') renderPlan();
+    if (t === 'plan') { planAnim = true; renderPlan(); }
     window.scrollTo({ top: 0 });
+  }
+
+  // ---------------- Belöningar & feedback ----------------
+  // Byggt på forskning: målgradient (Kivetz m.fl. 2006), "endowed progress" (Nunes & Drèze 2006),
+  // positiva överraskningar (reward prediction error) och peak-end-regeln. Bara äkta framsteg belönas –
+  // inga förlustsiffror, nedräkningar eller slumpbelöningar.
+  let planAnim = false, lastMv = null, mvBase = null, mvTimer = null, lastRingPlan = null, nextWid = null;
+  const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const PRAISE = ['Snyggt jobbat! 💪', 'Ett steg närmare! 🚀', 'Du är på gång! 🔥', 'Grymt! ⭐', 'Så ska det se ut! 🙌', 'Starkt – fortsätt så! 💫', 'Yes! Ett uppdrag avklarat 🎯', 'Du bygger din väg! 🛣️'];
+  let lastPick = '';
+  const pick = a => { let x; do { x = a[Math.floor(Math.random() * a.length)]; } while (x === lastPick && a.length > 1); return (lastPick = x); };
+  let toastWrap = null;
+  function toast(html, kind) {
+    if (!toastWrap) {
+      toastWrap = document.createElement('div'); toastWrap.className = 'toasts';
+      toastWrap.setAttribute('role', 'status'); toastWrap.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastWrap);
+    }
+    const t = document.createElement('div'); t.className = 'toast ' + (kind || ''); t.innerHTML = html;
+    toastWrap.appendChild(t);
+    while (toastWrap.children.length > 3) toastWrap.firstChild.remove();
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, kind === 'big' ? 4200 : 3000);
+  }
+  function burst(x, y, n) {
+    if (reduceMotion()) return;
+    const cols = ['#ff3d8b', '#ff8a3d', '#ffd23f', '#27d3ff', '#22e3b6', '#8d5cff'];
+    n = n || 18;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span'); s.className = 'spark';
+      const a = Math.PI * 2 * i / n + Math.random() * .5, d = 36 + Math.random() * 54;
+      s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.background = cols[i % cols.length];
+      s.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px'); s.style.setProperty('--dy', (Math.sin(a) * d).toFixed(1) + 'px');
+      document.body.appendChild(s); setTimeout(() => s.remove(), 900);
+    }
+  }
+  function floatText(x, y, txt) {
+    if (reduceMotion()) return;
+    const s = document.createElement('span'); s.className = 'floaty'; s.textContent = txt;
+    s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+  /** Räknar upp ett tal från 0 (eller från) till målet. */
+  function countUp(el, to, from) {
+    if (reduceMotion() || to === null || isNaN(to)) return;
+    const suffix = el.dataset.suffix || '', t0 = performance.now(), dur = 950, f = from || 0;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(f + (to - f) * ease) + suffix;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  /** Meritvärdet som visas under Mina betyg (för förändringsfeedback). */
+  function currentMv() {
+    if (S.mode === 'direkt') { const jt = num(S.direct.jt); return jt === null ? null : M.round2(jt + Math.min(2.5, num(S.direct.mp) || 0)); }
+    const rows = gradedRows(); if (!rows.length) return null;
+    return M.evaluate(rows, [], { examType: S.examType, group: 'BII' }).meritvarde;
+  }
+  function mvFeedback() {
+    const mv = currentMv();
+    if (lastMv === null || mv === null || $('#tab-betyg').classList.contains('hidden')) { lastMv = mv; return; }
+    if (Math.abs(mv - lastMv) < 0.005) return;
+    // Snabba ändringar i följd räknas som en: jämför med värdet innan första ändringen.
+    if (mvBase === null) mvBase = lastMv;
+    lastMv = mv;
+    clearTimeout(mvTimer);
+    mvTimer = setTimeout(() => {
+      const before = mvBase, d = M.round2(lastMv - before); mvBase = null;
+      // Bara förbättringar firas – att snittet rör sig medan man fyller i är inget misslyckande.
+      if (d < 0.005) return;
+      const k = document.querySelectorAll('#kpis .kpi')[2];
+      if (k) { k.classList.remove('bump'); void k.offsetWidth; k.classList.add('bump'); }
+      toast('<span class="ti">📈</span><div><b>Meritvärde ' + fmt(before) + ' → ' + fmt(lastMv) + '</b><span class="up">+' + fmt(d) + '</span></div>', 'good');
+      if (k && !reduceMotion()) { const r = k.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 14); }
+    }, 450);
   }
   document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) showTab(g.dataset.goto); });
@@ -345,6 +419,7 @@
       if (!g.ok) $('#grundBox').innerHTML = '<div class="plan" style="margin-top:12px"><b>Du saknar grundläggande behörighet.</b> ' + (g.noExam ? 'Du behöver en gymnasieexamen (eller motsvarande). Prata med din SYV – du kan ofta läsa in det som fattas på Komvux eller folkhögskola.' : 'Med yrkesexamen behöver du även: ' + g.missing.map(m => esc(m.label)).join(', ') + '. Läs in dem på <b>Komvux i din hemkommun</b> (avgiftsfritt). Du hamnar då ändå i urvalsgrupp BI.') + '</div>';
     }
     k.innerHTML = html; $('#calcSteps').textContent = steps;
+    mvFeedback();
     if (!$('#tab-chanser').classList.contains('hidden')) renderPrograms();
     if (!$('#tab-plan').classList.contains('hidden')) renderPlan();
   }
@@ -829,7 +904,7 @@
   let gTimer; $('#goalSearch').addEventListener('input', () => { clearTimeout(gTimer); gTimer = setTimeout(renderGoal, 150); });
   $('#goalCats').addEventListener('click', e => {
     const b = e.target.closest('[data-goalkey]'); if (!b) return;
-    if (S.goal.key !== b.dataset.goalkey) { S.goal.key = b.dataset.goalkey; S.goal.kod = ''; S.goal.variant = ''; S.goal.done = {}; }
+    if (S.goal.key !== b.dataset.goalkey) { S.goal.key = b.dataset.goalkey; S.goal.kod = ''; S.goal.variant = ''; S.goal.done = {}; S.goal.badges = []; lastRingPlan = null; }
     save(); renderGoal();
     $('#goalStep2').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -910,7 +985,7 @@
         '<circle class="ring" cx="85" cy="85" r="' + r + '" stroke-width="13" stroke="' + C[i] + '" stroke-dasharray="' + len.toFixed(1) + '" stroke-dashoffset="' + len.toFixed(1) + '" data-off="' + off.toFixed(1) + '"></circle>';
     }).join('') + '</svg>';
   }
-  const workoutHTML = w => '<div class="workout' + (S.goal.done[w.id] ? ' done' : '') + '"><div class="em">' + w.em + '</div><div><div class="wt">' + esc(w.title) + '</div><div class="wd">' + w.text + '</div>' +
+  const workoutHTML = w => '<div class="workout' + (S.goal.done[w.id] ? ' done' : '') + (w.id === nextWid ? ' next' : '') + '"><div class="em">' + w.em + '</div><div>' + (w.id === nextWid ? '<span class="next-lbl">Nästa uppdrag</span>' : '') + '<div class="wt">' + esc(w.title) + '</div><div class="wd">' + w.text + '</div>' +
     (w.tags && w.tags.length ? '<div class="tags">' + w.tags.map(t => '<span class="tag ' + t[0] + '">' + esc(t[1]) + '</span>').join('') + '</div>' : '') + '</div>' +
     '<input type="checkbox" class="check" data-wid="' + esc(w.id) + '" aria-label="Klart: ' + esc(w.title) + '"' + (S.goal.done[w.id] ? ' checked' : '') + '></div>';
   const secH = (ico, bg, title, note) => '<div class="sec-h"><div class="ico" style="background:' + bg + '">' + ico + '</div><div><h2>' + title + '</h2>' + (note ? '<div class="note">' + note + '</div>' : '') + '</div></div>';
@@ -951,8 +1026,19 @@
     extra.push({ id: 'apply', em: '📨', title: 'Sök på antagning.se', text: 'Sista dag brukar vara <b>15 april</b> (hösttermin) och <b>15 oktober</b> (vårtermin). Lägg ' + esc(p.namn) + ' högst och reservalternativ under.', tags: [['hot', 'Missa inte!']] });
     const route = W.grade.length ? 'grade' : 'merit';
     const counted = [...W.beh, ...(gap > 0 ? (route === 'grade' ? W.grade : W.merit) : []), ...extra];
+    // Två steg är redan gjorda (mål + betyg) – de räknas in, så att planen aldrig börjar på noll.
+    const setupN = 2;
     const doneN = counted.filter(w => S.goal.done[w.id]).length;
-    const ringPlan = counted.length ? Math.round(100 * doneN / counted.length) : 0;
+    const totalN = counted.length + setupN, doneAll = doneN + setupN, leftN = totalN - doneAll;
+    const ringPlan = Math.round(100 * doneAll / totalN);
+    const nextW = counted.find(w => !S.goal.done[w.id]);
+    nextWid = nextW ? nextW.id : null;
+    const segs = '<span class="seg done" title="Mål valt">🎯</span><span class="seg done" title="Betyg ifyllda">📚</span>' +
+      counted.map(w => '<span class="seg' + (S.goal.done[w.id] ? ' done' : w.id === nextWid ? ' next' : '') + '" title="' + esc(w.title) + '"></span>').join('') +
+      '<span class="seg goal' + (leftN === 0 ? ' done' : '') + '" title="Mål">🏁</span>';
+    const progMsg = leftN === 0 ? '<b>Alla steg klara!</b> Nu återstår bara att söka och hålla tummarna 🏆'
+      : doneAll / totalN < .5 ? 'Du har redan klarat <b>' + doneAll + ' av ' + totalN + '</b> steg – bra start!'
+      : 'Bara <b>' + leftN + '</b> steg kvar till mål! 🔥';
 
     // Coach-meddelande
     let emoji, head, msg;
@@ -969,14 +1055,18 @@
       '<div class="legend"><span><i style="background:var(--ring-a)"></i>Behörighet ' + ringBeh + '%</span><span><i style="background:var(--ring-b)"></i>Meritvärde ' + ringMv + '%</span><span><i style="background:var(--ring-c)"></i>Planen ' + ringPlan + '%</span></div>' +
       '<div style="margin-top:12px"><button class="b" data-goto="mal">🔄 Byt mål</button></div></div></div>';
 
+    // Resan: ett segment per steg, nästa steg pulserar (målgradient + Zeigarnik)
+    h += '<div class="card journey-card"><div class="journey" role="img" aria-label="' + doneAll + ' av ' + totalN + ' steg klara">' + segs + '</div><div class="journey-txt">' + progMsg + '</div></div>';
+
     // Statistik + mätare
-    h += '<div class="stats"><div class="stat c1"><div class="v">' + fmt(mvRef) + '</div><div class="l">' + (eligible ? 'Ditt meritvärde här' : 'Ditt meritvärde (när du är behörig)') + '</div></div>' +
-      '<div class="stat c2"><div class="v">' + (target === null ? '–' : target === 0 ? 'Alla in' : fmt(target)) + '</div><div class="l">Gräns ' + esc(p.termin || '') + ' (' + groupTxt + ')' + (groupTxt === 'BI' && M.parseCutoff(p.BII) && !M.parseCutoff(p.BII).all ? ' · BII ' + fmt(M.parseCutoff(p.BII).value) : '') + '</div></div>' +
-      '<div class="stat c3"><div class="v">' + (gap === null ? '–' : gap <= 0 ? '0 🎉' : fmt(gap)) + '</div><div class="l">Poäng kvar</div></div>' +
+    h += '<div class="stats"><div class="stat c1"><div class="v"' + (mvRef !== null ? ' data-n="' + mvRef + '"' : '') + '>' + fmt(mvRef) + '</div><div class="l">' + (eligible ? 'Ditt meritvärde här' : 'Ditt meritvärde (när du är behörig)') + '</div></div>' +
+      '<div class="stat c2"><div class="v"' + (target ? ' data-n="' + target + '"' : '') + '>' + (target === null ? '–' : target === 0 ? 'Alla in' : fmt(target)) + '</div><div class="l">Gräns ' + esc(p.termin || '') + ' (' + groupTxt + ')' + (groupTxt === 'BI' && M.parseCutoff(p.BII) && !M.parseCutoff(p.BII).all ? ' · BII ' + fmt(M.parseCutoff(p.BII).value) : '') + '</div></div>' +
+      '<div class="stat c3"><div class="v"' + (gap > 0 ? ' data-n="' + gap + '"' : '') + '>' + (gap === null ? '–' : gap <= 0 ? '0 🎉' : fmt(gap)) + '</div><div class="l">Poäng kvar</div></div>' +
       '<div class="stat c4"><div class="v">' + (hp === null ? '–' : fmt(hp)) + '</div><div class="l">Ditt HP' + (hpCut && !hpCut.all ? ' (gräns ' + fmt(hpCut.value) + ')' : '') + '</div></div></div>';
     if (target && mvRef !== null) {
       const lo = 10, hi = 22.5, pos = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100));
-      h += '<div class="card"><b>Din väg mot gränsen</b><div class="meter"><div class="fill" style="width:' + pos(mvRef) + '%"></div><div class="mark" style="left:' + pos(target) + '%"><span>🏁 ' + fmt(target) + '</span></div><div class="me" style="left:' + pos(mvRef) + '%">🏃</div>' +
+      const st = planAnim && !reduceMotion() ? 0 : null;
+      h += '<div class="card"><b>Din väg mot gränsen</b><div class="meter"><div class="fill" data-w="' + pos(mvRef) + '" style="width:' + (st ?? pos(mvRef)) + '%"></div><div class="mark" style="left:' + pos(target) + '%"><span>🏁 ' + fmt(target) + '</span></div><div class="me" data-l="' + pos(mvRef) + '" style="left:' + (st ?? pos(mvRef)) + '%">🏃</div>' +
         '<div class="scale" style="left:0">10,00</div><div class="scale" style="right:0">22,50</div></div></div>';
     }
 
@@ -1015,28 +1105,64 @@
       ['🎯', 'Mål satt', true], ['📚', 'Betyg ifyllda', hasGrades()], ['🧱', 'Behörig', eligible], ['✍️', 'HP-gränsen', !!hpOk],
       ['🏁', 'Över gränsen', cls.status === 'in'], ['💬', 'Pratat med SYV', !!S.goal.done.syv], ['📨', 'Ansökt', !!S.goal.done.apply], ['🔥', 'Halva planen', ringPlan >= 50],
     ];
+    const seenB = Array.isArray(S.goal.badges) ? S.goal.badges : [];
+    const fresh = badges.filter(b => b[2] && !seenB.includes(b[1])).map(b => b[1]);
     h += secH('🏅', 'linear-gradient(135deg,var(--orange),#ffd23f)', 'Dina märken', badges.filter(b => b[2]).length + ' av ' + badges.length + ' upplåsta') +
-      '<div class="badges">' + badges.map(b => '<div class="bdg ' + (b[2] ? 'got' : 'locked') + '"><span class="bi">' + b[0] + '</span>' + b[1] + '</div>').join('') + '</div>' +
+      '<div class="badges">' + badges.map(b => '<div class="bdg ' + (b[2] ? 'got' : 'locked') + (fresh.includes(b[1]) ? ' new' : '') + '"><span class="bi">' + b[0] + '</span>' + b[1] + '</div>').join('') + '</div>' +
       '<p class="small muted" style="margin-top:14px">Gränserna är från ' + esc(p.termin || 'förra året') + ' och ändras varje år. Behörighetskraven är typiska – kontrollera alltid på <a href="https://www.antagning.se/" target="_blank" rel="noopener">antagning.se</a>.</p>';
 
     v.innerHTML = h;
-    requestAnimationFrame(() => requestAnimationFrame(() => v.querySelectorAll('.ring').forEach(r => { r.style.strokeDashoffset = r.dataset.off; })));
-    if (cls.status === 'in' && S.goal.celebrated !== p.kod) { S.goal.celebrated = p.kod; save(); confetti(); }
+    const anim = planAnim && !reduceMotion(); planAnim = false;
+    if (anim) v.classList.add('enter'); else v.classList.remove('enter');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      v.querySelectorAll('.ring').forEach(r => { r.style.strokeDashoffset = r.dataset.off; });
+      if (anim) {
+        v.querySelectorAll('.stat .v[data-n]').forEach(el => countUp(el, Number(el.dataset.n)));
+        v.querySelectorAll('.meter .fill[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; });
+        v.querySelectorAll('.meter .me[data-l]').forEach(el => { el.style.left = el.dataset.l + '%'; });
+      }
+    }));
+    // Milstolpar i planen (25/50/75/100 %) – en tydlig topp när man passerar dem
+    if (lastRingPlan !== null && ringPlan > lastRingPlan) {
+      const ms = [[100, '🏆 <b>Hela planen klar!</b> Du har gjort allt du kan – nu är det dags att söka.'], [75, '⚡ <b>Tre fjärdedelar klart!</b> Slutspurten är här.'], [50, '🔥 <b>Halvvägs!</b> Härifrån går det bara snabbare.'], [25, '🚀 <b>En fjärdedel klar!</b> Du har fått upp farten.']];
+      const hit = ms.find(m => lastRingPlan < m[0] && ringPlan >= m[0]);
+      if (hit) { setTimeout(() => toast(hit[1], 'big'), 650); if (hit[0] >= 50) setTimeout(() => confetti(hit[0] === 100 ? 90 : 40), 300); }
+    }
+    lastRingPlan = ringPlan;
+    if (fresh.length) {
+      S.goal.badges = badges.filter(b => b[2]).map(b => b[1]); save();
+      fresh.slice(0, 2).forEach((n, i) => { const b = badges.find(x => x[1] === n); setTimeout(() => toast('<span class="ti">' + b[0] + '</span><div><b>Nytt märke upplåst!</b><span>' + esc(n) + '</span></div>', 'badge'), 900 + i * 700); });
+    }
+    if (cls.status === 'in' && S.goal.celebrated !== p.kod) {
+      S.goal.celebrated = p.kod; save(); confetti();
+      setTimeout(() => toast('🏆 <b>Du är över gränsen!</b> Med förra årets siffror hade du kommit in på ' + esc(p.namn) + '.', 'big'), 400);
+    }
   }
   $('#planView').addEventListener('change', e => {
     const id = e.target.dataset.wid; if (!id) return;
-    if (e.target.checked) S.goal.done[id] = true; else delete S.goal.done[id];
+    const checked = e.target.checked;
+    if (checked) S.goal.done[id] = true; else delete S.goal.done[id];
     save(); const y = window.scrollY; renderPlan(); window.scrollTo({ top: y });
-    if (e.target.checked) confetti(14);
+    if (!checked) return;
+    // Belöning direkt där man klickade: gnistor, +1, beröm och en puls i ringarna
+    const box = $('#planView').querySelector('.check[data-wid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (box) {
+      const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      burst(cx, cy, 20); floatText(cx, cy - 10, '+1 ✓');
+      const card = box.closest('.workout'); if (card) card.classList.add('just-done');
+    }
+    const rings = $('#planView .rings'); if (rings) { rings.classList.remove('pulse'); void rings.offsetWidth; rings.classList.add('pulse'); }
+    const left = $('#planView').querySelectorAll('.journey .seg:not(.done):not(.goal)').length;
+    toast('<span class="ti">✅</span><div><b>' + pick(PRAISE) + '</b><span>' + (left ? (left === 1 ? 'Bara 1 steg kvar!' : left + ' steg kvar till mål') : 'Alla steg klara!') + '</span></div>', 'good');
   });
   $('#planView').addEventListener('click', e => {
     const b = e.target.closest('[data-setgoal]'); if (!b) return;
     const p = S.programs.find(x => x.kod === b.dataset.setgoal); if (!p) return;
-    goalGroups(); S.goal.key = progKey(p.namn); S.goal.kod = p.kod; S.goal.variant = ''; S.goal.done = {}; save(); renderPlan(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    goalGroups(); S.goal.key = progKey(p.namn); S.goal.kod = p.kod; S.goal.variant = ''; S.goal.done = {}; S.goal.badges = []; lastRingPlan = null; planAnim = true; save(); renderPlan(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   function confetti(n) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cols = ['#ff4f8b', '#6c4cf5', '#12b8a0', '#ff9f1c', '#3a9bff', '#8bd346'];
+    const cols = ['#ff3d8b', '#8d5cff', '#22e3b6', '#ff8a3d', '#27d3ff', '#ffd23f'];
     for (let i = 0; i < (n || 60); i++) {
       const s = document.createElement('span'); s.className = 'confetti';
       s.style.left = Math.random() * 100 + 'vw'; s.style.background = cols[i % cols.length];
