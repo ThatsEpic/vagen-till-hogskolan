@@ -7,7 +7,7 @@
    Lämnas fälten tomma fungerar appen som förut (sparar bara lokalt).
    ===================================================================== */
 window.APP_CONFIG = {
-  supabaseUrl: '',      // t.ex. 'https://abcdefghijkl.supabase.co'
-  supabaseAnonKey: '',  // den långa "anon public"-nyckeln
-  googleLogin: true,    // visa "Fortsätt med Google" (kräver att Google är aktiverat i Supabase)
+  supabaseUrl: 'https://uorpdqvdkkinqfkfxppg.supabase.co',      // t.ex. 'https://abcdefghijkl.supabase.co'
+  supabaseAnonKey: 'sb_publishable_PrSeEp9RrlUmeS7j3f2tPw_hZt7z1Qi',  // den långa "anon public"-nyckeln
+  googleLogin: false,    // visa "Fortsätt med Google" (kräver att Google är aktiverat i Supabase)
 };
