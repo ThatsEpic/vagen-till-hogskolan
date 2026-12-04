@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vägen till högskolan – meritvärde, chanser och behörighetsplan</title>
+<meta name="theme-color" content="#0b0819">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
   :root {
     --bg: #f7f4ff; --card: #ffffff; --ink: #1f1640; --muted: #6b6585; --line: #e7e1f7;
@@ -269,14 +273,184 @@
   .pw-meter i[data-s="2"] { background: var(--near); } .pw-meter i[data-s="3"], .pw-meter i[data-s="4"] { background: var(--in); }
   .merge-grid { display: grid; gap: 10px; margin-top: 10px; }
   .merge-grid button { text-align: left; }
+
+  /* =====================================================================
+     TEMA: "Sunset Campus" – neonnatt och solnedgång möter skolbänken.
+     Lager ovanpå grundstilen: färger via variabler + skol-detaljer.
+     ===================================================================== */
+  :root, :root:not(.x) {
+    color-scheme: dark;
+    --bg: #0b0819; --card: #15102b; --card-2: #1c1538; --ink: #f6f2ff; --muted: #a9a1cc; --line: #2d2552;
+    --accent: #ff3d8b; --accent-soft: rgba(255,61,139,.13); --pink: #ff3d8b; --orange: #ff8a3d; --sky: #27d3ff; --teal: #22e3b6; --lime: #c4f24a;
+    --yellow: #ffd23f; --violet: #8d5cff;
+    --in: #3ee08f; --in-soft: rgba(62,224,143,.13); --near: #ffc24b; --near-soft: rgba(255,194,75,.13);
+    --out: #ff5f7e; --out-soft: rgba(255,95,126,.13); --inelig: #b59bff; --inelig-soft: rgba(181,155,255,.13);
+    --radius: 18px; --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --ring-a: #ff3d8b; --ring-b: #ffd23f; --ring-c: #27d3ff;
+    --sunset: linear-gradient(135deg, #ff3d8b 0%, #ff8a3d 55%, #ffd23f 100%);
+    --neon: linear-gradient(135deg, #8d5cff, #ff3d8b);
+    --display: "Anton", "Bebas Neue", Impact, "Arial Narrow Bold", sans-serif;
+    --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  }
+  body { font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background-color: var(--bg);
+    background-image: radial-gradient(1200px 500px at 50% -120px, rgba(141,92,255,.28), transparent 70%),
+      radial-gradient(700px 400px at 100% 30%, rgba(39,211,255,.07), transparent 70%),
+      radial-gradient(800px 500px at 0% 80%, rgba(255,61,139,.07), transparent 70%); }
+  ::selection { background: var(--pink); color: #fff; }
+  a { color: var(--sky); }
+
+  /* --- Header: solnedgång med palmer --- */
+  header { padding-top: 18px; }
+  .skyline { position: relative; overflow: hidden; border-radius: 26px; padding: 30px 28px 26px; min-height: 230px; isolation: isolate;
+    background: linear-gradient(180deg, #1a0f45 0%, #4a1a7a 34%, #b92b7c 62%, #ff7a45 84%, #ffc25a 100%);
+    box-shadow: 0 20px 60px rgba(255,61,139,.18), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .skyline .sun { position: absolute; z-index: -2; right: 13%; bottom: -70px; width: 230px; height: 230px; border-radius: 50%;
+    background: linear-gradient(180deg, #fff3a8, #ffb347 45%, #ff3d8b 100%);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 19px); mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 19px);
+    filter: drop-shadow(0 0 30px rgba(255,140,60,.6)); }
+  .skyline .stars { position: absolute; inset: 0; z-index: -3; opacity: .7;
+    background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 9%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 58% 12%, #fff, transparent), radial-gradient(1px 1px at 71% 26%, #fff, transparent), radial-gradient(1.5px 1.5px at 86% 8%, #fff, transparent), radial-gradient(1px 1px at 93% 30%, #fff, transparent); }
+  .skyline .palms { position: absolute; z-index: -1; bottom: 0; right: 0; height: 100%; width: auto; pointer-events: none; }
+  .skyline .floor { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 34px; background: linear-gradient(180deg, transparent, rgba(11,8,25,.55)); }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #fff;
+    background: rgba(11,8,25,.45); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 5px 12px; backdrop-filter: blur(4px); }
+  .kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; margin: 10px 0 8px; padding-top: .12em;
+    font-size: clamp(2.4rem, 6.4vw, 4.4rem); max-width: 70%;
+    background: linear-gradient(180deg, #fff 0%, #ffe9a8 45%, #ff9ac4 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(60,10,80,.55)) drop-shadow(0 0 22px rgba(255,61,139,.45)); }
+  h1 .logo { font-size: .7em; vertical-align: .12em; filter: none; }
+  header .sub { font-family: var(--hand); font-size: 1.55rem; line-height: 1.15; color: #fff; max-width: 520px; text-shadow: 0 2px 10px rgba(40,0,60,.5); }
+  .banner { background: var(--card); border-color: var(--line); border-radius: 14px; }
+  .account-btn { top: 34px; right: 38px; background: rgba(11,8,25,.55); border: 1px solid rgba(255,255,255,.25); color: #fff; backdrop-filter: blur(6px); box-shadow: none; }
+  .account-btn .st { color: rgba(255,255,255,.75); }
+  .account-btn .av { background: var(--sunset); color: #2a0c2e; }
+  @media (max-width: 640px) {
+    .skyline { padding: 20px 18px; min-height: 0; } h1 { max-width: 100%; } .skyline .sun { width: 150px; height: 150px; bottom: -50px; right: 4%; }
+    .skyline .palms { opacity: .55; } .account-btn { position: static; margin: 0 0 12px; background: rgba(11,8,25,.55); }
+  }
+
+  /* --- Flikar som pärmregister --- */
+  nav.tabs { background: color-mix(in srgb, var(--bg) 86%, transparent); gap: 6px; border-bottom: 2px solid var(--line); padding-bottom: 0; }
+  nav.tabs button { border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--card); color: var(--muted); padding: 10px 16px 9px; position: relative; top: 2px; box-shadow: inset 0 3px 0 var(--tabc, var(--violet)); }
+  nav.tabs button:hover { transform: none; color: var(--ink); box-shadow: inset 0 3px 0 var(--tabc, var(--violet)), 0 -6px 18px rgba(0,0,0,.25); }
+  nav.tabs button.t-mal { --tabc: var(--pink); } nav.tabs button.t-betyg { --tabc: var(--sky); } nav.tabs button.t-plan { --tabc: var(--teal); }
+  nav.tabs button.t-chanser { --tabc: var(--orange); } nav.tabs button.t-stat { --tabc: var(--yellow); } nav.tabs button.t-regler { --tabc: var(--violet); }
+  nav.tabs button[aria-selected="true"], nav.tabs button.t-betyg[aria-selected="true"], nav.tabs button.t-plan[aria-selected="true"], nav.tabs button.t-chanser[aria-selected="true"], nav.tabs button.t-stat[aria-selected="true"], nav.tabs button.t-regler[aria-selected="true"] {
+    background: var(--card-2); color: var(--ink); border-color: var(--tabc); box-shadow: inset 0 4px 0 var(--tabc), 0 -8px 24px color-mix(in srgb, var(--tabc) 25%, transparent); }
+  .sumbar { top: 56px; }
+  @media (max-width: 760px) { nav.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; } nav.tabs::-webkit-scrollbar { display: none; } nav.tabs button { flex: 0 0 auto; white-space: nowrap; padding: 9px 13px 8px; } }
+
+  /* --- Kort, knappar, fält --- */
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 120px), var(--card); border-color: var(--line); }
+  button.b { background: var(--card-2); border: 1px solid var(--line); }
+  button.b:hover { border-color: var(--pink); box-shadow: 0 0 0 3px var(--accent-soft); }
+  button.primary, .modal-box button.primary { background: var(--sunset); color: #2a0c2e; border: 0; font-weight: 800; box-shadow: 0 6px 22px rgba(255,61,139,.35); }
+  button.primary:hover { box-shadow: 0 8px 28px rgba(255,138,61,.5); }
+  input, select, textarea { background: #0f0b22; border: 1px solid var(--line); }
+  input:focus, select:focus, textarea:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(39,211,255,.18); }
+  .kpi, .kpi:nth-child(n) { background: var(--card-2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--neon); }
+  .kpi:nth-child(2)::before { background: var(--sunset); } .kpi:nth-child(3)::before { background: linear-gradient(var(--teal), var(--sky)); } .kpi:nth-child(4)::before { background: linear-gradient(var(--yellow), var(--orange)); }
+  .kpi .v { background: var(--sunset); -webkit-background-clip: text; background-clip: text; font-family: var(--display); font-weight: 400; letter-spacing: .02em; }
+  .stat { background: var(--card-2); }
+  .stat .v { font-family: var(--display); font-weight: 400; letter-spacing: .02em; font-size: 2rem; }
+  .stat.c1 .v { color: var(--sky); } .stat.c2 .v { color: var(--pink); } .stat.c3 .v { color: var(--teal); } .stat.c4 .v { color: var(--yellow); }
+  .sumbar, .sumbar:not(.x) { background: rgba(141,92,255,.16); border: 1px solid rgba(141,92,255,.35); }
+  .tag.deg { background: rgba(255,138,61,.16); color: #ffb37a; }
+  .tag.time { background: rgba(39,211,255,.14); color: #8be7ff; }
+  .gchip[aria-pressed="true"] { background: var(--sunset); color: #2a0c2e; }
+  .gchip[aria-pressed="true"] .n { color: #5a1d3a; }
+  .school[aria-pressed="true"] { border-color: var(--pink); box-shadow: 0 0 0 3px var(--accent-soft), 0 0 24px rgba(255,61,139,.2); }
+  .school:hover { border-color: var(--sky); }
+  .calc, .tokens code { background: #0f0b22; }
+
+  /* --- Skol-detaljer --- */
+  /* Rubriker med överstrykningspenna */
+  h2 { letter-spacing: -.01em; }
+  .sec-h h2, .card > h2:first-child { background: linear-gradient(180deg, transparent 62%, rgba(255,210,63,.28) 62%, rgba(255,210,63,.28) 92%, transparent 92%); display: inline; padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .card > h2:first-child { display: inline-block; margin-bottom: 12px; }
+  h2.big { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.05; }
+  /* Startkortet som ett linjerat anteckningsblock (mörk version) */
+  .hero, .hero:not(.x) { position: relative; overflow: hidden; padding-left: 64px; padding-right: 64px;
+    background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(39,211,255,.09) 31px 32px), linear-gradient(180deg, var(--card-2), var(--card)); }
+  .hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: 44px; width: 2px; background: rgba(255,95,126,.45); }
+  .hero::after { content: ""; position: absolute; top: 22px; bottom: 22px; left: 14px; width: 14px;
+    background: radial-gradient(circle at 7px 7px, var(--bg) 6px, rgba(255,255,255,.12) 6.5px, transparent 7.5px) 0 0 / 14px 64px repeat-y; }
+  .hero .sub { font-size: 1rem; }
+  @media (max-width: 600px) { .hero, .hero:not(.x) { padding-left: 52px; padding-right: 16px; } .hero::before { left: 38px; } .hero::after { left: 10px; } }
+  /* Stegnummer som betygsstämplar */
+  .step-no { border-radius: 10px; transform: rotate(-6deg); font-family: var(--display); font-weight: 400; font-size: 1.35rem; box-shadow: 0 0 0 2px rgba(255,255,255,.18) inset, 0 6px 16px rgba(0,0,0,.35); }
+  .s1 .step-no { background: var(--sunset); color: #2a0c2e; }
+  .s2 .step-no { background: linear-gradient(135deg, var(--sky), var(--violet)); }
+  .s3 .step-no { background: linear-gradient(135deg, var(--teal), var(--lime)); color: #08281e; }
+  /* Coach-kortet: solnedgång */
+  .coach { background: linear-gradient(160deg, #1a0f45 0%, #4a1a7a 45%, #b92b7c 80%, #ff7a45 100%); box-shadow: 0 20px 50px rgba(255,61,139,.2); }
+  .coach h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 2rem; }
+  .coach .msg { background: rgba(11,8,25,.35); border: 1px solid rgba(255,255,255,.14); font-family: var(--hand); font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+  .rings .center { font-family: var(--display); font-weight: 400; font-size: 1.9rem; }
+  .rings .center small { font-family: "Inter", system-ui, sans-serif; font-weight: 800; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+  .meter { background: #0f0b22; box-shadow: inset 0 0 0 1px var(--line); }
+  .meter .fill { background: linear-gradient(90deg, var(--violet), var(--pink), var(--orange), var(--yellow)); box-shadow: 0 0 18px rgba(255,61,139,.45); }
+  .meter .mark { background: var(--ink); }
+  /* Uppdrag: avbockning som med penna */
+  .workout { background: var(--card); border: 1px solid var(--line); }
+  .workout:hover { border-color: var(--teal); }
+  .workout .em { background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .check { border-radius: 8px; border: 2px solid var(--muted); }
+  .check:checked { background: var(--teal); }
+  .check:checked::after { color: #08281e; }
+  /* Märken som klistermärken */
+  .bdg { background: var(--card-2); border: 1px dashed var(--line); border-radius: 18px; transition: transform .15s; }
+  .bdg:nth-child(odd) { transform: rotate(-2deg); } .bdg:nth-child(even) { transform: rotate(1.5deg); }
+  .bdg.got, .bdg.got:not(.x) { background: linear-gradient(160deg, rgba(255,210,63,.18), var(--card-2)); border: 2px solid var(--yellow); box-shadow: 0 0 22px rgba(255,210,63,.18); }
+  .bdg:hover { transform: rotate(0) scale(1.05); }
+  .route { border-color: var(--line); background: rgba(255,255,255,.015); }
+  .prog { background: var(--card); border-color: var(--line); }
+  .grp { border-color: var(--line); background: rgba(255,255,255,.015); }
+  .grp[open] > summary { color: var(--sky); }
+  .crow.on { background: rgba(39,211,255,.09); }
+  .crow:hover { background: rgba(255,255,255,.03); }
+  .plan { background: var(--inelig-soft); border: 1px solid rgba(181,155,255,.25); }
+  .tip { background: var(--near-soft); border: 1px solid rgba(255,194,75,.25); }
+  .ok { background: var(--in-soft); border: 1px solid rgba(62,224,143,.25); }
+  /* Inloggningsrutan */
+  .modal { background: rgba(5,3,15,.7); }
+  .modal-box { background: linear-gradient(180deg, var(--card-2), var(--card)); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(141,92,255,.18); }
+  .modal-box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--sunset); border-radius: 24px 24px 0 0; }
+  .modal-box h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 1.7rem; }
+  .steps3 span.on { background: var(--sunset); color: #2a0c2e; }
+  button.google { background: #fff; color: #1f1f1f; border: 0; }
+  footer { border-top: 1px solid var(--line); padding-top: 18px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
-  <button id="accountBtn" class="account-btn" type="button"></button>
-  <h1><span class="logo" aria-hidden="true">🎓</span> Vägen till högskolan</h1>
-  <p class="sub">Välj din drömutbildning, fyll i dina betyg och få en egen plan – steg för steg.</p>
+  <div class="skyline">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <svg class="palms" viewBox="0 0 300 230" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs>
+        <g id="palm" fill="#14061f">
+          <path d="M222 230 Q215 150 203 72 L209 71 Q224 150 236 230 Z"/>
+          <path d="M206 70 Q170 50 140 78 Q172 62 206 74 Z"/>
+          <path d="M206 72 Q178 80 160 112 Q184 84 208 76 Z"/>
+          <path d="M206 70 Q244 48 272 76 Q240 62 206 74 Z"/>
+          <path d="M206 72 Q236 82 252 114 Q228 86 204 76 Z"/>
+          <path d="M206 70 Q190 40 162 34 Q192 48 204 72 Z"/>
+          <path d="M206 70 Q226 38 254 36 Q224 50 208 72 Z"/>
+        </g>
+      </defs>
+      <use href="#palm" transform="translate(-11,69) scale(.7)" opacity=".85"/>
+      <use href="#palm"/>
+    </svg>
+    <div class="floor" aria-hidden="true"></div>
+    <button id="accountBtn" class="account-btn" type="button"></button>
+    <div class="kicker"><i></i>Antagning · Meritvärde · Plan</div>
+    <h1><span class="logo" aria-hidden="true">🎓</span> Vägen till högskolan</h1>
+    <p class="sub">Välj din drömutbildning, fyll i dina betyg och få en egen plan – steg för steg.</p>
+  </div>
   <div class="banner" id="dataBanner"></div>
 </header>
 
@@ -501,16 +675,16 @@
   Allt du skriver sparas bara i din egen webbläsare.
 </footer>
 
-<script src="engine.js?v=13"></script>
-<script src="data.js?v=13"></script>
-<script src="data-uhr.js?v=13"></script>
-<script src="search.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="engine.js?v=14"></script>
+<script src="data.js?v=14"></script>
+<script src="data-uhr.js?v=14"></script>
+<script src="search.js?v=14"></script>
+<script src="app.js?v=14"></script>
 
 <!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
 <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
-<script src="config.js?v=13"></script>
+<script src="config.js?v=14"></script>
 <script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
-<script src="account.js?v=13"></script>
+<script src="account.js?v=14"></script>
 </body>
 </html>
