@@ -1,0 +1,38 @@
+name: Kontrollera behörighetskrav
+
+# Hämtar behörighetskraven för alla program från Skolverkets öppna databas
+# Susa-navet och uppdaterar krav-live.json / krav-feed.json om något ändrats.
+on:
+  schedule:
+    - cron: '23 */6 * * *'   # var 6:e timme
+  workflow_dispatch:          # går att köra för hand under fliken Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: krav
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hämta och jämför krav
+        shell: pwsh
+        run: ./tools/check-krav.ps1
+
+      - name: Spara ändringar
+        run: |
+          if git diff --quiet -- krav-live.json krav-feed.json krav-models.json; then
+            echo "Inga ändringar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add krav-live.json krav-feed.json krav-models.json
+          git commit -m "Behörighetskrav uppdaterade från Susa-navet"
+          git push

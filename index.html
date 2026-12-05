@@ -799,6 +799,29 @@
   .seg4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 760px) { .seg3.seg4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seg3.seg4 button { justify-content: center; text-align: center; } }
 
+  /* =====================================================================
+     LIVE: ändrade behörighetskrav
+     ===================================================================== */
+  .feed-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .feed-h h2 { margin: 0; font-size: 1.1rem; }
+  .feed-h .small { flex-basis: 100%; }
+  .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--in); box-shadow: 0 0 0 0 var(--in); animation: livePulse 2s ease-out infinite; flex: 0 0 auto; }
+  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--in) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .feed-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .feed-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+  .feed-item .fd { flex: 0 0 auto; font-weight: 800; font-size: .8rem; color: var(--muted); min-width: 42px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .feed-item b { overflow-wrap: anywhere; }
+  .feed-diff { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .fdi { font-style: normal; font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
+  .fdi.add { background: var(--out-soft); color: var(--out); }
+  .fdi.rem { background: var(--in-soft); color: var(--in); }
+  .tag.live-tag { background: var(--in-soft); color: var(--in); }
+  .feed-alert { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-color: var(--near); background: linear-gradient(90deg, var(--near-soft), transparent 70%), var(--card); }
+  .feed-alert > div { flex: 1 1 240px; }
+  .feed-alert .fa-i { font-size: 1.6rem; }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  html[data-style="pro"] .feed-item, html[data-style="pro"] .feed-alert { border-radius: 8px; }
+
   /* Stora skärmar: lite luftigare */
   @media (min-width: 1400px) {
     header, main, footer { max-width: 1240px; }
@@ -992,6 +1015,7 @@
 
   <!-- ================= FLIK 2: CHANSER ================= -->
   <section id="tab-chanser" role="tabpanel" class="hidden">
+    <div id="kravFeed"></div>
     <div class="card">
       <div class="row">
         <label class="f">Sök program/lärosäte/ort<input type="search" id="q" placeholder="t.ex. psykolog, Lund"></label>
@@ -1100,16 +1124,16 @@
 
 <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div id="setBox" class="modal-box set-box"></div></div>
 
-<script src="engine.js?v=22"></script>
-<script src="data.js?v=22"></script>
-<script src="data-uhr.js?v=22"></script>
-<script src="search.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="engine.js?v=24"></script>
+<script src="data.js?v=24"></script>
+<script src="data-uhr.js?v=24"></script>
+<script src="search.js?v=24"></script>
+<script src="app.js?v=24"></script>
 
 <!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
 <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
-<script src="config.js?v=22"></script>
+<script src="config.js?v=24"></script>
 <script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
-<script src="account.js?v=22"></script>
+<script src="account.js?v=24"></script>
 </body>
 </html>

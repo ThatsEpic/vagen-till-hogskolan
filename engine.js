@@ -93,7 +93,9 @@
     Nk1b: { label: 'Naturkunskap 1b (eller 1a1 + 1a2, eller Bi1 + Fy1 + Ke1)', alts: [['Nk1b'], ['Nk1a1', 'Nk1a2'], ['Bi1', 'Fy1a', 'Ke1'], ['Bi1', 'Fy1b1', 'Fy1b2', 'Ke1']] },
     Sh1b: { label: 'Samhällskunskap 1b (eller 1a1 + 1a2)', alts: [['Sh1b'], ['Sh1a1', 'Sh1a2']] },
     Hi1b: { label: 'Historia 1b (eller 1a1 + 1a2)', alts: [['Hi1b'], ['Hi1a1', 'Hi1a2']] },
+    Nk2: { label: 'Naturkunskap 2', alts: [['Nk2']] },
     ML3: { label: 'Moderna språk 3', alts: [['ML3']], mlStep: 3 },
+    Idh1: { label: 'Idrott och hälsa 1', alts: [['Idh1']] },
   };
 
   // Grundläggande behörighet för yrkesexamen (faktabladet): E i Sv2+Sv3

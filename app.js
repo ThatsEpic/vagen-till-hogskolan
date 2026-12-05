@@ -51,10 +51,17 @@
   }
   if (!S.kravEdits || typeof S.kravEdits !== 'object') S.kravEdits = {};
   if (!Array.isArray(S.removedKods)) S.removedKods = [];
+  let LIVE = null, FEED = [];
   /** Bygger S.programs = grunddata + egna importer, med egna ändringar av krav och borttagna program. */
   function rebuildPrograms() {
     const list = BASE.map(p => Object.assign({}, p, { krav: p.krav.slice() }));
     const idx = new Map(list.map((p, i) => [p.kod, i]));
+    // Aktuella krav från Skolverkets databas (krav-live.json, uppdateras automatiskt) går före gissade krav.
+    if (LIVE && LIVE.programs) Object.entries(LIVE.programs).forEach(([kod, v]) => {
+      const i = idx.get(kod); if (i === undefined || !Array.isArray(v)) return;
+      const p = list[i]; p.kravLive = { model: v[1], term: v[2], checked: LIVE.checked, parsed: Array.isArray(v[0]), text: v[3] || '' };
+      if (Array.isArray(v[0])) Object.assign(p, { krav: v[0].filter(t => M.REQ[t]), kravOkand: false, kravGissad: false });
+    });
     S.userPrograms.forEach(p => { const c = Object.assign({}, p, { krav: (p.krav || []).slice() }); if (idx.has(p.kod)) list[idx.get(p.kod)] = c; else { idx.set(p.kod, list.length); list.push(c); } });
     Object.entries(S.kravEdits).forEach(([kod, krav]) => { const i = idx.get(kod); if (i !== undefined) Object.assign(list[i], { krav: krav.slice(), kravOkand: false, kravGissad: false }); });
     S.programs = list.filter(p => !S.removedKods.includes(p.kod));
@@ -92,7 +99,7 @@
     S.tab = t; save();
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     document.querySelectorAll('section[role=tabpanel]').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + t));
-    if (t === 'chanser') renderPrograms();
+    if (t === 'chanser') { renderPrograms(); renderFeed(); }
     if (t === 'statistik') renderStats();
     if (t === 'mal') renderGoal();
     if (t === 'plan') { planAnim = true; renderPlan(); }
@@ -493,7 +500,9 @@
     if (cls.best && cls.status !== 'in' && cls.best.margin !== Infinity) gapTxt = '<span class="' + st[1] + ' badge">' + fmt(-cls.best.margin) + ' under gränsen (' + cls.best.group + (cls.best.fallback ? ', jämfört med BI-gränsen' : '') + ')</span>';
     if (cls.status === 'in' && cls.best) gapTxt = '<span class="st-in badge">' + (cls.best.margin === Infinity ? 'alla behöriga antogs' : cls.best.margin === 0 ? 'precis på gränsen' : '+' + fmt(cls.best.margin) + ' över gränsen') + ' (' + cls.best.group + (cls.best.fallback ? ', jämfört med BI-gränsen' : '') + ')</span>';
     const kravTxt = ((p.krav && p.krav.length) ? p.krav.map(t => M.REQ[t] ? M.REQ[t].label : t).join(', ') : (p.kravOkand ? '<span class="warn">okänt – vi räknar bara med grundläggande behörighet. Kolla kraven på antagning.se och fyll i dem under 📊 Statistik</span>' : 'endast grundläggande behörighet')) +
-      (p.kravGissad ? ' <span class="tag">uppskattat utifrån programtypen</span>' : '');
+      (p.kravGissad ? ' <span class="tag">uppskattat utifrån programtypen</span>' : '') +
+      (p.kravLive && p.kravLive.parsed && !S.kravEdits[p.kod] ? ' <span class="tag live-tag" title="Behörighetsmodell ' + esc(p.kravLive.model) + ' i Skolverkets databas Susa-navet">✓ Kontrollerat ' + esc(relTime(p.kravLive.checked)) + ' · gäller ' + esc(p.kravLive.term) + '</span>' : '') +
+      (p.kravLive && !p.kravLive.parsed && p.kravLive.text && !S.kravEdits[p.kod] ? '<br><span class="small muted">Lärosätets text (' + esc(p.kravLive.term) + ', via Skolverket): ”' + esc(p.kravLive.text) + '”</span>' : '');
     return '<details class="prog ' + cls.status + '"><summary>' +
       '<div><div class="t">' + esc(p.namn) + '</div><div class="meta">' + esc(p.larosate) + ' · ' + esc(p.ort || '') + ' · ' + esc(p.kod) + '</div>' +
       '<div class="nums" style="margin-top:4px"><span>Antagningspoäng ' + esc(p.termin || '') + ': BI ' + cutTxt(p.BI) + (p.BII ? ' · BII ' + cutTxt(p.BII) : '') + ' · HP ' + cutTxt(p.HP) + '</span>' + (myLine.length ? '<span>' + myLine.join(' · ') + '</span>' : '') + '</div></div>' +
@@ -1323,7 +1332,7 @@
       '<div class="badges">' + badges.map(b => '<div class="bdg ' + (b[2] ? 'got' : 'locked') + (fresh.includes(b[1]) ? ' new' : '') + '"><span class="bi">' + b[0] + '</span>' + b[1] + '</div>').join('') + '</div>' +
       '<p class="small muted" style="margin-top:14px">Gränserna är från ' + esc(p.termin || 'förra året') + ' och ändras varje år. Behörighetskraven är typiska – kontrollera alltid på <a href="https://www.antagning.se/" target="_blank" rel="noopener">antagning.se</a>.</p>';
 
-    v.innerHTML = h;
+    v.innerHTML = goalAlertHTML(p) + h;
     fillPlaceSel();
     const anim = planAnim && !reduceMotion(); planAnim = false;
     if (anim) v.classList.add('enter'); else v.classList.remove('enter');
@@ -1384,6 +1393,75 @@
       document.body.appendChild(s); setTimeout(() => s.remove(), 4200);
     }
   }
+
+  // ---------------- Live: behörighetskrav från Skolverkets databas ----------------
+  // krav-live.json och krav-feed.json uppdateras automatiskt av GitHub Actions (tools/check-krav.ps1) var 6:e timme.
+  function relTime(iso) {
+    const t = Date.parse(iso); if (isNaN(t)) return '';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 2) return 'nyss'; if (m < 60) return 'för ' + m + ' min sedan';
+    const h = Math.round(m / 60); if (h < 24) return 'för ' + h + ' tim sedan';
+    const d = Math.round(h / 24); return d === 1 ? 'i går' : 'för ' + d + ' dagar sedan';
+  }
+  const kravLabel = t => (M.REQ[t] ? M.REQ[t].label.replace(/ \(.*\)$/, '') : t);
+  const progByKod = kod => S.programs.find(p => p.kod === kod);
+  /** Ändringar för det program man siktar på som man inte har sett än. */
+  const recentCut = () => new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+  const goalChanges = p => p ? FEED.filter(c => c.kod === p.kod && c.d > (S.goal.feedSeen || '') && c.d >= recentCut()) : [];
+  function goalAlertHTML(p) {
+    const ch = goalChanges(p); if (!ch.length) return '';
+    const c = ch[0];
+    const add = c.to.filter(t => !c.from.includes(t)), rem = c.from.filter(t => !c.to.includes(t));
+    return '<div class="card feed-alert" role="status"><span class="fa-i">📡</span><div><b>Behörighetskraven för ditt mål har ändrats</b>' +
+      '<div class="small">' + esc(p.namn) + ', ' + esc(p.larosate) + ' (gäller ' + esc(c.term) + '): ' +
+      (add.length ? 'nytt krav på <b>' + add.map(kravLabel).map(esc).join(', ') + '</b>' : '') + (add.length && rem.length ? ' · ' : '') +
+      (rem.length ? 'krävs inte längre: ' + rem.map(kravLabel).map(esc).join(', ') : '') + '. Planen nedan är uppdaterad.</div></div>' +
+      '<button class="b" type="button" data-act="feed-seen">Okej</button></div>';
+  }
+  function feedItemHTML(c) {
+    const p = progByKod(c.kod);
+    const add = c.to.filter(t => !c.from.includes(t)), rem = c.from.filter(t => !c.to.includes(t));
+    return '<li class="feed-item"><span class="fd">' + esc(c.d.slice(5).replace('-', '/')) + '</span><div><b>' + esc(p ? p.namn : c.kod) + '</b>' +
+      '<span class="small muted"> · ' + esc(p ? p.larosate : '') + ' · ' + esc(c.kod) + ' · gäller ' + esc(c.term) + '</span>' +
+      '<div class="feed-diff">' + add.map(t => '<i class="fdi add">+ ' + esc(kravLabel(t)) + '</i>').join('') + rem.map(t => '<i class="fdi rem">− ' + esc(kravLabel(t)) + '</i>').join('') + '</div></div></li>';
+  }
+  function renderFeed() {
+    const box = $('#kravFeed'); if (!box) return;
+    if (!LIVE) { box.innerHTML = ''; return; }
+    const n = Object.values(LIVE.programs || {}).filter(v => Array.isArray(v[0])).length;
+    const mine = targetProgram();
+    const list = FEED.slice(0, 8);
+    box.innerHTML = '<div class="card feed"><div class="feed-h"><span class="live-dot" aria-hidden="true"></span><h2>Live: ändrade behörighetskrav</h2>' +
+      '<span class="small muted">Vi kontrollerar ' + n + ' program mot Skolverkets databas automatiskt var 6:e timme · senast ' + esc(relTime(LIVE.checked)) + '</span></div>' +
+      (list.length ? '<ul class="feed-list">' + list.map(feedItemHTML).join('') + '</ul>'
+        : '<p class="small muted" style="margin:8px 0 0">Inga ändrade krav upptäckta ännu. När ett lärosäte ändrar kraven för ett program syns det här – och i din plan om det gäller ditt mål.</p>') +
+      (mine && mine.kravLive && mine.kravLive.parsed ? '<p class="small" style="margin:10px 0 0">🎯 Ditt mål, <b>' + esc(mine.namn) + '</b>: ' + (mine.krav.length ? mine.krav.map(kravLabel).map(esc).join(', ') : 'bara grundläggande behörighet') + ' <span class="muted">(gäller ' + esc(mine.kravLive.term) + ')</span></p>' : '') +
+      '<p class="small muted" style="margin:8px 0 0">Källa: <a href="https://www.skolverket.se/om-skolverket/oppna-data/api-for-utbildningstillfallen-susa-navet" target="_blank" rel="noopener">Susa-navet</a> (uppgifter från lärosätena via UHR). Kontrollera alltid på antagning.se innan du söker.</p></div>';
+  }
+  async function loadLive(first) {
+    try {
+      const opt = { cache: 'no-cache' }; // frågar servern varje gång men laddar bara ner filen om den ändrats (ETag)
+      const [l, f] = await Promise.all([fetch('krav-live.json', opt).then(r => r.ok ? r.json() : null), fetch('krav-feed.json', opt).then(r => r.ok ? r.json() : null)]);
+      if (!l || !l.programs) return;
+      const newer = !LIVE || l.checked !== LIVE.checked;
+      const before = FEED.length ? FEED[0].d + FEED[0].kod : '';
+      LIVE = l; FEED = (f && Array.isArray(f.changes)) ? f.changes.filter(c => c && c.kod && Array.isArray(c.from) && Array.isArray(c.to)) : [];
+      if (!newer) return;
+      rebuildPrograms(); renderResult();
+      if (S.tab === 'chanser') renderPrograms();
+      if (S.tab === 'plan') rerenderPlanKeepScroll();
+      if (S.tab === 'mal') renderGoal();
+      renderFeed();
+      const mine = goalChanges(targetProgram());
+      if (mine.length && (first || (FEED.length && FEED[0].d + FEED[0].kod !== before))) toast('<span class="ti">📡</span><div><b>Kraven för ditt mål har ändrats</b><span>Se Min plan</span></div>', 'badge');
+      else if (!first && FEED.length && FEED[0].d + FEED[0].kod !== before) toast('<span class="ti">📡</span><div><b>Nya ändringar i behörighetskrav</b><span>Se Alla program</span></div>', 'good');
+    } catch (e) { /* offline eller filen saknas – appen fungerar som vanligt */ }
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-act="feed-seen"]')) { S.goal.feedSeen = new Date().toISOString().slice(0, 10); save(); rerenderPlanKeepScroll(); }
+  });
+  setInterval(() => { if (!document.hidden) loadLive(false); }, 15 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && LIVE && Date.now() - Date.parse(LIVE.checked) > 6 * 3600000) loadLive(false); });
 
   // ---------------- Inställningar ----------------
   const THEME_KEY = 'hogskolevagen-theme';
@@ -1478,6 +1556,7 @@
 
   // ---------------- Start ----------------
   applyMode(); renderTokenChecks(); renderCourses(); renderResult(); renderBanner(); showTab(S.tab || 'betyg');
+  loadLive(true);
 
   // Exponera för test/felsökning
   // Konto/synk (account.js): läsa och ersätta det sparade läget, och få veta när något sparas.
