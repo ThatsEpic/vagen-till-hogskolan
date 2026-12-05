@@ -6,7 +6,7 @@
 <title>Vägen till högskolan – meritvärde, chanser och behörighetsplan</title>
 <meta name="theme-color" content="#0b0819">
 <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
-<script>try{var t=localStorage.getItem("hogskolevagen-theme")||"dark";if(t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.theme="light";}catch(e){}</script>
+<script>try{var t=localStorage.getItem("hogskolevagen-theme")||"dark";var d=document.documentElement;if(t==="pro"){d.dataset.theme="light";d.dataset.style="pro";}else if(t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))d.dataset.theme="light";}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap">
@@ -340,7 +340,7 @@
   nav.tabs button[aria-selected="true"], nav.tabs button.t-betyg[aria-selected="true"], nav.tabs button.t-plan[aria-selected="true"], nav.tabs button.t-chanser[aria-selected="true"], nav.tabs button.t-stat[aria-selected="true"], nav.tabs button.t-regler[aria-selected="true"] {
     background: var(--card-2); color: var(--ink); border-color: var(--tabc); box-shadow: inset 0 4px 0 var(--tabc), 0 -8px 24px color-mix(in srgb, var(--tabc) 25%, transparent); }
   .sumbar { top: 56px; }
-  @media (max-width: 1024px) { nav.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; } nav.tabs::-webkit-scrollbar { display: none; } nav.tabs button { flex: 0 0 auto; white-space: nowrap; padding: 9px 13px 8px; } }
+  @media (max-width: 1024px) { nav.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } nav.tabs::-webkit-scrollbar { display: none; } nav.tabs button { flex: 0 0 auto; white-space: nowrap; padding: 9px 13px 8px; } }
 
   /* --- Kort, knappar, fält --- */
   .card { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 120px), var(--card); border-color: var(--line); }
@@ -450,6 +450,7 @@
     .banner { font-size: .8rem; padding: 8px 12px; margin: 10px 0 4px; }
     nav.tabs { top: 0; margin-top: 8px; }
     .card { padding: 14px; border-radius: 16px; }
+    .step-card { padding-top: 64px; } .step-card .step-no { left: 14px; top: 14px; }
     .hero, .hero:not(.x) { padding: 26px 16px 22px; }
     h2.big { font-size: 1.75rem; }
     /* Programkort: märket under texten i stället för bredvid */
@@ -700,6 +701,103 @@
   html[data-theme="light"] .wlink { background: rgba(10,135,184,.07); border-color: rgba(10,135,184,.25); }
   html[data-theme="light"] .wh-item .go { color: #fff; }
   html[data-theme="light"] .floaty { text-shadow: none; }
+
+  /* --- Ljust tema: headerbilden i dagsljus --- */
+  html[data-theme="light"] .skyline { background: linear-gradient(180deg, #a9d8ff 0%, #cfe9ff 32%, #fff0dc 58%, #ffd9c4 66%, #efe6ff 70%);
+    box-shadow: 0 18px 50px rgba(60,30,120,.12), inset 0 0 0 1px rgba(60,30,120,.08); }
+  html[data-theme="light"] .skyline .stars { display: none; }
+  html[data-theme="light"] .scene ellipse { opacity: .55; }
+  html[data-theme="light"] #scHalo stop:first-child { stop-color: #fff6c2; }
+  html[data-theme="light"] .scene > path:first-of-type { fill: #c7b6ef; opacity: .55; }
+  html[data-theme="light"] #scGnd stop:first-child { stop-color: #d9ccf7; } html[data-theme="light"] #scGnd stop:last-child { stop-color: #f3efff; }
+  html[data-theme="light"] .scene > line:first-of-type { stroke: #f0a27c; }
+  html[data-theme="light"] .scene g[fill="#1b0b33"] { fill: #4b3f8e; }
+  html[data-theme="light"] .scene g[fill="#2c1452"] { fill: #6a5db0; }
+  html[data-theme="light"] .scene g[fill="#ffcf70"] { fill: #e4eeff; }
+  html[data-theme="light"] .scene g[fill="#ffcf70"] circle:first-of-type { fill: #fff; }
+  html[data-theme="light"] .scene path[stroke="#1b0b33"] { stroke: #4b3f8e; }
+  html[data-theme="light"] .scene g[fill="#150829"] { fill: #5e8f6b; }
+  html[data-theme="light"] #scRoad stop:first-child { stop-color: #8f89ad; } html[data-theme="light"] #scRoad stop:last-child { stop-color: #5d5878; }
+  html[data-theme="light"] .scene g[stroke="#1b0b33"] { stroke: #4b3f8e; }
+  html[data-theme="light"] .scene .lamp { opacity: .35; animation: none; }
+  html[data-theme="light"] h1 { background: linear-gradient(180deg, #6a2fd0 0%, #c42a8a 60%, #ff3d8b 100%); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 2px 0 rgba(255,255,255,.7)); }
+  html[data-theme="light"] header .sub { color: #2a1f4d; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+  html[data-theme="light"] .kicker { color: #2a1f4d; background: rgba(255,255,255,.7); border-color: rgba(60,30,120,.12); }
+  html[data-theme="light"] .account-btn, html[data-theme="light"] .icon-btn { background: rgba(255,255,255,.8); color: var(--ink); border-color: rgba(60,30,120,.16); }
+  html[data-theme="light"] .account-btn .st { color: var(--muted); }
+
+  /* =====================================================================
+     PROFFSIGT TEMA: vitt, en accentfärg, sakligt (som myndighetssidor)
+     ===================================================================== */
+  html[data-theme="light"][data-style="pro"]:not(.x) {
+    --bg: #f4f5f7; --card: #ffffff; --card-2: #f7f8fa; --ink: #1b1f24; --muted: #545c66; --line: #d8dce2;
+    --accent: #1d4f91; --accent-soft: rgba(29,79,145,.08); --pink: #1d4f91; --orange: #1d4f91; --sky: #1d4f91; --teal: #1d4f91; --violet: #1d4f91; --lime: #1d4f91; --yellow: #8a6a00;
+    --in: #1e7a3e; --in-soft: rgba(30,122,62,.08); --near: #9a5b00; --near-soft: rgba(154,91,0,.08); --out: #b3261e; --out-soft: rgba(179,38,30,.07); --inelig: #4f4f8f; --inelig-soft: rgba(79,79,143,.07);
+    --ring-a: #1d4f91; --ring-b: #5b86c4; --ring-c: #a7bfe0;
+    --sunset: linear-gradient(#1d4f91, #1d4f91); --neon: linear-gradient(#1d4f91, #1d4f91);
+    --display: "Inter", "Segoe UI", system-ui, sans-serif; --radius: 8px; --shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  html[data-style="pro"] body { background-image: none; }
+  html[data-style="pro"] ::selection { background: #1d4f91; color: #fff; }
+  html[data-style="pro"] .skyline { background: #fff; border-radius: 8px; min-height: 0; padding: 22px 24px 20px; border: 1px solid var(--line); border-top: 5px solid var(--accent); box-shadow: none; }
+  html[data-style="pro"] .skyline .scene, html[data-style="pro"] .skyline .stars, html[data-style="pro"] .kicker i, html[data-style="pro"] h1 .logo { display: none; }
+  html[data-style="pro"] .kicker { background: none; border: 0; padding: 0; color: var(--muted); letter-spacing: .08em; backdrop-filter: none; }
+  html[data-style="pro"] h1 { font-family: var(--display); font-weight: 800; text-transform: none; letter-spacing: -.02em; font-size: clamp(1.7rem, 3.6vw, 2.4rem); padding-top: 0; margin: 6px 0;
+    background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--accent); -webkit-text-fill-color: currentColor; filter: none; }
+  html[data-style="pro"] header .sub { color: var(--ink); text-shadow: none; font-size: 1rem; max-width: 560px; }
+  html[data-style="pro"] .account-btn, html[data-style="pro"] .icon-btn { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; backdrop-filter: none; }
+  html[data-style="pro"] .account-btn .av, html[data-style="pro"] .set-acc .av { background: var(--accent); color: #fff; }
+  html[data-style="pro"] .icon-btn:hover svg { transform: none; }
+  html[data-style="pro"] .banner { border-radius: 6px; }
+  html[data-style="pro"] nav.tabs button, html[data-style="pro"] nav.tabs button:hover { --tabc: var(--accent); border-radius: 6px 6px 0 0; box-shadow: none; }
+  html[data-style="pro"] nav.tabs button[aria-selected="true"]:not(.x) { background: #fff; color: var(--accent); border-color: var(--line); box-shadow: inset 0 3px 0 var(--accent); }
+  html[data-style="pro"] .card, html[data-style="pro"] .hero:not(.x), html[data-style="pro"] .prog, html[data-style="pro"] .workout, html[data-style="pro"] .kpi:not(.x), html[data-style="pro"] .stat,
+  html[data-style="pro"] .school, html[data-style="pro"] .alt, html[data-style="pro"] .bdg, html[data-style="pro"] .modal-box, html[data-style="pro"] .route, html[data-style="pro"] .grp,
+  html[data-style="pro"] .where, html[data-style="pro"] .wh-item, html[data-style="pro"] .seg3 button, html[data-style="pro"] .cv-card, html[data-style="pro"] .toast, html[data-style="pro"] .coach { border-radius: 8px; }
+  html[data-style="pro"] .card { box-shadow: var(--shadow); }
+  html[data-style="pro"] .hero:not(.x) { background: #fff; border: 1px solid var(--line); }
+  html[data-style="pro"] .hero-emoji { display: none; }
+  html[data-style="pro"] h2.big, html[data-style="pro"] .coach h2, html[data-style="pro"] .modal-box h2, html[data-style="pro"] .stat .v, html[data-style="pro"] .rings .center,
+  html[data-style="pro"] .cv-card b, html[data-style="pro"] .cv-big, html[data-style="pro"] .step-no, html[data-style="pro"] .floaty { font-family: var(--display); font-weight: 800; text-transform: none; letter-spacing: -.01em; }
+  html[data-style="pro"] h2.big { font-size: clamp(1.5rem, 3vw, 2rem); }
+  html[data-style="pro"] .kpi .v:not(.x) { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--accent); -webkit-text-fill-color: currentColor; font-family: var(--display); font-weight: 800; }
+  html[data-style="pro"] .kpi:nth-child(n)::before { width: 3px; background: var(--accent); }
+  html[data-style="pro"] .stat .v:not(.x) { color: var(--accent); }
+  html[data-style="pro"] button.primary:not(.x), html[data-style="pro"] .modal-box button.primary { background: var(--accent); color: #fff; box-shadow: none; border-radius: 6px; }
+  html[data-style="pro"] button.primary:hover { background: #163e73; box-shadow: none; }
+  html[data-style="pro"] button.primary::after, html[data-style="pro"] .toast.big::after, html[data-style="pro"] .bdg.new::after { display: none; }
+  html[data-style="pro"] button.b { border-radius: 6px; }
+  html[data-style="pro"] .gchip[aria-pressed="true"], html[data-style="pro"] .cv-chips .gchip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  html[data-style="pro"] .gchip[aria-pressed="true"] .n { color: rgba(255,255,255,.8); }
+  html[data-style="pro"] .step-no, html[data-style="pro"] .s1 .step-no, html[data-style="pro"] .s2 .step-no, html[data-style="pro"] .s3 .step-no { background: var(--accent); color: #fff; border-radius: 6px; box-shadow: none; font-size: 1.1rem; }
+  html[data-style="pro"] .coach { background: var(--accent); box-shadow: none; }
+  html[data-style="pro"] .coach .msg { background: rgba(255,255,255,.1); }
+  html[data-style="pro"] .meter .fill { background: var(--accent); box-shadow: none; }
+  html[data-style="pro"] .journey .seg.done, html[data-style="pro"] .journey .seg.goal.done { background: var(--accent); box-shadow: none; }
+  html[data-style="pro"] .journey .seg.next { background: var(--accent-soft); animation: none; box-shadow: inset 0 0 0 1px var(--accent); }
+  html[data-style="pro"] .workout.next { background: #fff; box-shadow: inset 3px 0 0 var(--accent); border-color: var(--line); }
+  html[data-style="pro"] .workout.next .check { animation: none; }
+  html[data-style="pro"] .next-lbl { background: var(--accent); border-radius: 4px; }
+  html[data-style="pro"] .bdg.got:not(.x) { background: #fff; border: 2px solid var(--accent); box-shadow: none; }
+  html[data-style="pro"] .bdg.got .bi, html[data-style="pro"] .place-card .pin, html[data-style="pro"] .rings .ring { filter: none; }
+  html[data-style="pro"] .school[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent-soft); }
+  html[data-style="pro"] .toast.big { background: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  html[data-style="pro"] .toast.good, html[data-style="pro"] .toast.badge { box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  html[data-style="pro"] .modal-box::before { background: var(--accent); border-radius: 8px 8px 0 0; }
+  html[data-style="pro"] .modal-box { box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  html[data-style="pro"] .tag.deg, html[data-style="pro"] .tag.time { background: var(--card-2); color: var(--muted); }
+  html[data-style="pro"] .wlink { background: #fff; border-color: var(--line); color: var(--accent); }
+  html[data-style="pro"] .where-btn { border-color: var(--line); }
+  html[data-style="pro"] .place-card { background: #fff; border-color: var(--line); }
+  html[data-style="pro"] .seg3 button[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+  html[data-style="pro"] .cv-card.from b { color: var(--accent); }
+  html[data-style="pro"] .floaty { color: var(--accent); }
+  html[data-style="pro"] #planView.enter > * { animation: none; }
+  @media (max-width: 640px) { html[data-style="pro"] .skyline { padding: 16px 16px 18px; } }
+  @media (max-width: 760px) { html[data-style="pro"] .skyline { padding-bottom: 18px; } }
+  .seg4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .seg3.seg4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seg3.seg4 button { justify-content: center; text-align: center; } }
 
   /* Stora skärmar: lite luftigare */
   @media (min-width: 1400px) {
@@ -1002,16 +1100,16 @@
 
 <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div id="setBox" class="modal-box set-box"></div></div>
 
-<script src="engine.js?v=21"></script>
-<script src="data.js?v=21"></script>
-<script src="data-uhr.js?v=21"></script>
-<script src="search.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="engine.js?v=22"></script>
+<script src="data.js?v=22"></script>
+<script src="data-uhr.js?v=22"></script>
+<script src="search.js?v=22"></script>
+<script src="app.js?v=22"></script>
 
 <!-- Inloggning (Supabase). Laddas bara om config.js är ifylld. -->
 <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Konto"><div id="authBox" class="modal-box"></div></div>
-<script src="config.js?v=21"></script>
+<script src="config.js?v=22"></script>
 <script>if (window.APP_CONFIG && APP_CONFIG.supabaseUrl && APP_CONFIG.supabaseAnonKey) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>');</script>
-<script src="account.js?v=21"></script>
+<script src="account.js?v=22"></script>
 </body>
 </html>

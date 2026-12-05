@@ -1375,6 +1375,7 @@
   });
   function confetti(n) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.documentElement.dataset.style === 'pro') return; // proffsigt tema: ingen konfetti
     const cols = ['#ff3d8b', '#8d5cff', '#22e3b6', '#ff8a3d', '#27d3ff', '#ffd23f'];
     for (let i = 0; i < (n || 60); i++) {
       const s = document.createElement('span'); s.className = 'confetti';
@@ -1389,9 +1390,12 @@
   const getTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } };
   function applyTheme() {
     const t = getTheme();
-    const light = t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-    document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = light ? '#f6f3ff' : '#0b0819';
+    const pro = t === 'pro';
+    const light = pro || t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    const de = document.documentElement;
+    de.dataset.theme = light ? 'light' : 'dark';
+    if (pro) de.dataset.style = 'pro'; else delete de.dataset.style;
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = pro ? '#1d4f91' : light ? '#f6f3ff' : '#0b0819';
   }
   if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (getTheme() === 'auto') applyTheme(); });
   applyTheme();
@@ -1440,8 +1444,8 @@
         '<details class="cv-more"><summary class="link">Visa hela tabellen och hur det räknas</summary>' + convTable() +
         '<p class="small muted">Värdena är de UHR använder vid antagning: A 20 · B 17,5 · C 15 · D 12,5 · E 10 · F 0, och IG 0 · G 10 · VG 15 · MVG 20. Ett <b>medelbetyg</b> i 1–5 förs över med UHR:s officiella tabell (UHRFS 2013:1, bilaga 4), t.ex. 3,00 → 12,66 och 4,00 → 16,99. ' +
         'Att översätta <i>ett enskilt</i> betyg mellan systemen är bara ungefärligt – systemen mäter olika saker (1–5 var relativa betyg).</p></details></section>' +
-      '<section class="set-sec"><h3>🎨 Tema</h3><div class="seg3" role="radiogroup" aria-label="Tema">' +
-        [['dark', '🌙', 'Mörkt'], ['light', '☀️', 'Ljust'], ['auto', '🖥️', 'Som enheten']].map(([k, i, l]) => '<button type="button" role="radio" aria-checked="' + (k === th) + '" data-theme-set="' + k + '"><b>' + i + ' ' + l + '</b></button>').join('') + '</div></section>';
+      '<section class="set-sec"><h3>🎨 Tema</h3><div class="seg3 seg4" role="radiogroup" aria-label="Tema">' +
+        [['dark', '🌙', 'Mörkt'], ['light', '☀️', 'Ljust'], ['pro', '🏛️', 'Proffsigt'], ['auto', '🖥️', 'Som enheten']].map(([k, i, l]) => '<button type="button" role="radio" aria-checked="' + (k === th) + '" data-theme-set="' + k + '"><b>' + i + ' ' + l + '</b></button>').join('') + '</div></section>';
   }
   function openSettings() { renderSettings(); setModal.classList.remove('hidden'); setTimeout(() => { const f = setBox.querySelector('[aria-checked="true"]'); if (f) f.focus(); }, 30); }
   function closeSettings() { setModal.classList.add('hidden'); const b = $('#settingsBtn'); if (b) b.focus(); }
